@@ -114,8 +114,9 @@ jobs:
           if [ -d "$APP.dSYM" ]; then
             ditto -c -k --keepParent "$APP.dSYM" "dist/WBattery-$VERSION-dSYM.zip"
           fi
+          rm -rf dist/Payload
           cd dist
-          shasum -a 256 "WBattery-$VERSION-unsigned.ipa" "WBattery-$VERSION-app.zip" > SHA256SUMS.txt
+          shasum -a 256 *.ipa *.zip > SHA256SUMS.txt
           ls -lah
 
       - name: Upload build artifacts
