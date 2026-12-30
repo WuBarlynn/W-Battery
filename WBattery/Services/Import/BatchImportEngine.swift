@@ -72,6 +72,8 @@ final class BatchImportEngine {
     var errorMessage: String?
     /// 允许覆盖已导入的同名记录（哈希不同或用户主动重导）。
     private(set) var overwriteDuplicates: Bool = false
+    /// 全部文件与既有导入重复时自动开启覆盖，避免确认按钮永久不可用。
+    private(set) var autoOverwriteApplied: Bool = false
 
     private var stagingDirectory: URL?
 
@@ -105,6 +107,7 @@ final class BatchImportEngine {
         stagingDirectory = nil
         pendingFiles = []
         overwriteDuplicates = false
+        autoOverwriteApplied = false
         stage = .idle
         progressText = ""
         progressValue = 0
@@ -284,6 +287,12 @@ final class BatchImportEngine {
         progressValue = 1
         progressText = "解析完成"
         applyDeduplication(context: context)
+        // 用户主动选择文件即代表要导入；若全部命中历史哈希，自动切换为覆盖模式，
+        // 让「确认导入」始终可用（写入按业务唯一键 upsert，不会重复累加）。
+        if selectedFiles.isEmpty, duplicateFileCount > 0 {
+            setOverwriteDuplicates(true)
+            autoOverwriteApplied = true
+        }
         stage = .ready
     }
 

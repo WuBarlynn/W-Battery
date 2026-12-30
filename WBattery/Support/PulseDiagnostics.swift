@@ -33,7 +33,13 @@ enum PulseDiagnostics {
         return "\(version) (\(build))"
     }
 
-    static func report(recordCount: Int, batchCount: Int, pendingFileCount: Int) -> String {
+    static func report(
+        recordCount: Int,
+        batchCount: Int,
+        pendingFileCount: Int,
+        inboxBatchCount: Int = 0,
+        lastBatchSummary: String = "无"
+    ) -> String {
         """
         W Battery 诊断报告
         版本: \(versionText)
@@ -49,6 +55,8 @@ enum PulseDiagnostics {
         记录数: \(recordCount)
         导入批次数: \(batchCount)
         当前待处理文件: \(pendingFileCount)
+        收件箱待处理批次: \(inboxBatchCount)
+        上次导入结果: \(lastBatchSummary)
         """
     }
 }

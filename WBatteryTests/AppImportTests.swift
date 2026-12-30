@@ -143,10 +143,14 @@ struct AppImportTests {
         #expect(batches.first?.files.first?.status == .imported)
         #expect(batches.first?.files.first?.parsedRecordCount ?? 0 > 0)
 
+        // 二次导入同一文件：自动切换覆盖模式，确认按钮仍可用，且写入不重复累加
         let secondEngine = BatchImportEngine()
         await secondEngine.stage(urls: [url], entryPoint: .filePicker, context: context)
-        #expect(secondEngine.pendingFiles.first?.status == .skippedDuplicate)
-        #expect(secondEngine.selectedRecordCount == 0)
+        #expect(secondEngine.autoOverwriteApplied)
+        #expect(secondEngine.pendingFiles.first?.status == .parsedReady)
+        #expect(secondEngine.selectedRecordCount > 0)
+        #expect(secondEngine.commit(context: context) != nil)
+        #expect(try context.fetch(FetchDescriptor<BatteryRecord>()).count == 1)
 
         try? FileManager.default.removeItem(at: directory)
     }
@@ -229,13 +233,14 @@ struct AppImportTests {
         #expect(records.first?.minimumFCC == 1514)
         #expect(abs((records.first?.minimumTemperatureC ?? 0) - 5.1) < 0.001)
 
+        // 二次导入同一旧库：自动开启覆盖，确认按钮保持可用
         let second = BatchImportEngine()
         await second.stage(urls: [databaseURL], entryPoint: .filePicker, context: context)
-        #expect(second.pendingFiles.first?.status == .skippedDuplicate)
-        #expect(second.selectedRecordCount == 0)
-        second.setOverwriteDuplicates(true)
+        #expect(second.autoOverwriteApplied)
         #expect(second.pendingFiles.first?.status == .parsedReady)
         #expect(second.selectedRecordCount == 1)
+        #expect(second.commit(context: context) != nil)
+        #expect(try context.fetch(FetchDescriptor<BatteryRecord>()).count == 1)
 
         try? FileManager.default.removeItem(at: directory)
     }

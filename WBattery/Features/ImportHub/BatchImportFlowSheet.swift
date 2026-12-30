@@ -17,8 +17,7 @@ struct BatchImportFlowSheet: View {
                 VStack(spacing: 14) {
                     switch engine.stage {
                     case .idle:
-                        ProgressView()
-                            .padding(.top, 40)
+                        idleCard
                     case .parsing:
                         parsingCard
                     case .ready:
@@ -69,6 +68,19 @@ struct BatchImportFlowSheet: View {
         .presentationDetents([.large])
         .onDisappear {
             if engine.stage == .finished { engine.reset() }
+        }
+    }
+
+    /// 解析尚未开始或失败时的兜底，避免一直转圈。
+    private var idleCard: some View {
+        PulseCard("没有待处理文件", subtitle: "解析未开始", accent: PulsePalette.amber) {
+            Text(engine.errorMessage ?? "没有收到可解析的文件。请关闭后重新选择文件或重新分享。")
+                .font(.caption)
+                .foregroundStyle(PulsePalette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("关闭") { dismiss() }
+                .buttonStyle(.glass)
+                .frame(maxWidth: .infinity)
         }
     }
 
@@ -128,6 +140,13 @@ struct BatchImportFlowSheet: View {
                 }
                 .toggleStyle(.switch)
                 .tint(PulsePalette.amber)
+            }
+
+            if engine.autoOverwriteApplied {
+                Text("所选文件与既有导入重复，已自动开启覆盖：确认后按「设备 + 日期」刷新旧记录，不会重复累加。")
+                    .font(.caption2)
+                    .foregroundStyle(PulsePalette.amber)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if total > 0 {

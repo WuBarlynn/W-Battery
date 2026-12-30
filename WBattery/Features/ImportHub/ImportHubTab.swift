@@ -33,6 +33,7 @@ struct ImportHubTab: View {
             ScrollView {
                 VStack(spacing: 14) {
                     quickActions
+                    if engine.stage == .ready, !showBatchSheet, !engine.pendingFiles.isEmpty { pendingPreviewCard }
                     if AppGroupConstants.containerURL() == nil { appGroupWarningCard }
                     if inbox.hasPending { inboxCard }
                     batchHistoryCard
@@ -57,6 +58,10 @@ struct ImportHubTab: View {
             case .success(let urls):
                 Task {
                     await engine.stage(urls: urls, entryPoint: .filePicker, context: context)
+                    if engine.pendingFiles.isEmpty {
+                        appState.showToast(engine.errorMessage ?? "没有解析到可导入文件")
+                    }
+                    try? await Task.sleep(for: .milliseconds(450))
                     showBatchSheet = true
                 }
             case .failure(let error):
@@ -72,7 +77,10 @@ struct ImportHubTab: View {
                 guard !urls.isEmpty else { return }
                 Task {
                     await engine.stage(urls: urls, entryPoint: .filePicker, context: context)
-                    try? await Task.sleep(for: .milliseconds(350))
+                    if engine.pendingFiles.isEmpty {
+                        appState.showToast(engine.errorMessage ?? "没有解析到可导入文件")
+                    }
+                    try? await Task.sleep(for: .milliseconds(500))
                     showBatchSheet = true
                 }
             }
@@ -95,8 +103,23 @@ struct ImportHubTab: View {
             exportDocument = nil
         }
         .task(id: appState.pendingInboxBatch) {
-            guard let batchID = appState.pendingInboxBatch, let batch = inbox.batch(for: batchID) else { return }
+            guard let batchID = appState.pendingInboxBatch else { return }
+            // 冷启动经分享链接进入时，收件箱尚未刷新；先扫描再查找，避免静默退出。
+            inbox.refresh()
+            guard let batch = inbox.batch(for: batchID) else {
+                appState.pendingInboxBatch = nil
+                appState.showToast("收件箱中未找到本次分享的文件，请重新分享")
+                return
+            }
+            guard !batch.fileURLs.isEmpty else {
+                inbox.cleanup(batchID: batchID)
+                appState.pendingInboxBatch = nil
+                appState.showToast("分享批次为空，请重新分享")
+                return
+            }
             await engine.stage(urls: batch.fileURLs, entryPoint: .shareExtension, context: context)
+            consumeInboxBatch(batchID)
+            try? await Task.sleep(for: .milliseconds(400))
             showBatchSheet = true
             appState.pendingInboxBatch = nil
         }
@@ -105,8 +128,43 @@ struct ImportHubTab: View {
             let urls = appState.pendingFileURLs
             appState.pendingFileURLs = []
             await engine.stage(urls: urls, entryPoint: .openURL, context: context)
+            if engine.pendingFiles.isEmpty {
+                appState.showToast(engine.errorMessage ?? "没有解析到可导入文件")
+            }
+            try? await Task.sleep(for: .milliseconds(400))
             showBatchSheet = true
         }
+    }
+
+    // MARK: - 待确认预览
+
+    /// 解析完成后常驻入口：即使确认弹窗因系统呈现时序未能弹出，也能从这里继续。
+    private var pendingPreviewCard: some View {
+        PulseCard("待确认导入", subtitle: "预览已就绪，尚未写入数据库", accent: PulsePalette.emerald) {
+            Text("(engine.pendingFiles.count) 个文件已解析，已勾选 (engine.selectedRecordCount) 条记录。")
+                .font(.caption)
+                .foregroundStyle(PulsePalette.primaryText)
+            if engine.autoOverwriteApplied {
+                Text("所选文件与既有导入重复，已自动开启覆盖；确认后按「设备 + 日期」刷新旧记录，不会重复累加。")
+                    .font(.caption2)
+                    .foregroundStyle(PulsePalette.amber)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                showBatchSheet = true
+            } label: {
+                Label("继续确认导入", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.glassProminent)
+        }
+    }
+
+    /// 文件已复制进解析暂存区后即可清理收件箱，避免每次启动重复触发同一批次。
+    private func consumeInboxBatch(_ batchID: UUID) {
+        guard engine.pendingFiles.contains(where: { $0.status != .failed }) else { return }
+        inbox.cleanup(batchID: batchID)
     }
 
     // MARK: - 快速导入
@@ -181,12 +239,17 @@ struct ImportHubTab: View {
                 diagnosticRow("容器状态", PulseDiagnostics.appGroupAvailable ? "可用" : "不可用")
                 diagnosticRow("分享扩展", PulseDiagnostics.extensionEmbedded ? "已嵌入" : "缺失")
                 diagnosticRow("数据量", "\(records.count) 条记录 · \(batches.count) 个批次")
+                diagnosticRow("收件箱", inbox.hasPending ? "\(inbox.batches.count) 个待处理批次" : "空")
+                diagnosticRow("待确认预览", engine.pendingFiles.isEmpty ? "无" : "\(engine.pendingFiles.count) 个文件")
+                diagnosticRow("上次导入", lastBatchSummary)
             }
             ShareLink(
                 item: PulseDiagnostics.report(
                     recordCount: records.count,
                     batchCount: batches.count,
-                    pendingFileCount: engine.pendingFiles.count
+                    pendingFileCount: engine.pendingFiles.count,
+                    inboxBatchCount: inbox.batches.count,
+                    lastBatchSummary: lastBatchSummary
                 )
             ) {
                 Label("导出诊断文本", systemImage: "square.and.arrow.up")
@@ -196,6 +259,11 @@ struct ImportHubTab: View {
             }
             .buttonStyle(.glass)
         }
+    }
+
+    private var lastBatchSummary: String {
+        guard let latest = batches.first else { return "无" }
+        return "成功 \(latest.importedCount) · 重复 \(latest.skippedDuplicateCount) · 失败 \(latest.failedCount)"
     }
 
     private func diagnosticRow(_ label: String, _ value: String) -> some View {
@@ -246,7 +314,10 @@ struct ImportHubTab: View {
                     Spacer()
                     Button("确认导入") {
                         Task {
+                            let batchID = batch.manifest.batchID
                             await engine.stage(urls: batch.fileURLs, entryPoint: .shareExtension, context: context)
+                            consumeInboxBatch(batchID)
+                            try? await Task.sleep(for: .milliseconds(400))
                             showBatchSheet = true
                         }
                     }
