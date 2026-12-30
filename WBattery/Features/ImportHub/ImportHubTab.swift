@@ -18,6 +18,7 @@ struct ImportHubTab: View {
     @State private var showShareGuide = false
     @State private var editingDevice: DeviceKind?
     @State private var designCapacityDraft = ""
+    @State private var designModelChoice = ""
     @State private var showColorEditor = false
     @State private var colorFileName = ""
     @State private var colorHue = 0.55
@@ -366,6 +367,8 @@ struct ImportHubTab: View {
                     Spacer()
                     Button("调整") {
                         designCapacityDraft = design.map { String(format: "%.0f", $0) } ?? ""
+                        let currentName = DeviceProfileCatalog.modelName(for: device, records: records)
+                        designModelChoice = BatteryCapacityCatalog.entry(modelName: currentName) != nil ? currentName : ""
                         editingDevice = device
                     }
                     .buttonStyle(.glass)
@@ -392,6 +395,19 @@ struct ImportHubTab: View {
     private func designCapacitySheet(_ device: DeviceKind) -> some View {
         NavigationStack {
             Form {
+                Section("机型（预设额定容量）") {
+                    Picker("机型", selection: $designModelChoice) {
+                        Text("不指定").tag("")
+                        ForEach(BatteryCapacityCatalog.entries.filter { $0.kind == device }, id: \.modelName) { entry in
+                            Text("\(entry.modelName) · \(PulseFormat.number(entry.designCapacity, digits: 0)) mAh")
+                                .tag(entry.modelName)
+                        }
+                    }
+                    .onChange(of: designModelChoice) { _, newValue in
+                        guard let entry = BatteryCapacityCatalog.entry(modelName: newValue) else { return }
+                        designCapacityDraft = String(format: "%.0f", entry.designCapacity)
+                    }
+                }
                 Section("设计容量（mAh）") {
                     TextField("例如 3692", text: $designCapacityDraft)
                         .keyboardType(.decimalPad)
@@ -416,13 +432,16 @@ struct ImportHubTab: View {
                 }
             }
         }
-        .presentationDetents([.height(280)])
+        .presentationDetents([.medium])
     }
 
     private func applyDesignCapacity(for device: DeviceKind) {
         guard let design = Double(designCapacityDraft), design > 0 else { return }
         for record in records where record.deviceKind == device {
             record.resolvedDesignCapacity = design
+            if !designModelChoice.isEmpty {
+                record.deviceModelName = designModelChoice
+            }
             if let ncc = record.nominalChargeCapacity {
                 record.healthPercentage = ncc / design * 100
             }

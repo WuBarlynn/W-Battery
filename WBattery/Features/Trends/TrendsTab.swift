@@ -10,6 +10,7 @@ struct TrendsTab: View {
 
     @State private var chartMode: TemperatureChartMode = .temperature
     @State private var selectedDate: Date?
+    @State private var showCellMetrics = false
     @State private var showThermalSheet = false
 
     private var dataset: DeviceDataset {
@@ -29,16 +30,28 @@ struct TrendsTab: View {
         let values = filtered.flatMap { record -> [Double] in
             [
                 record.nominalChargeCapacity,
-                record.appleRawMaxCapacity.map(Double.init),
-                record.qmaxCell0.map(Double.init),
-                record.resolvedDesignCapacity
+                record.effectiveDesignCapacity,
+                showCellMetrics ? record.appleRawMaxCapacity.map(Double.init) : nil,
+                showCellMetrics ? record.qmaxCell0.map(Double.init) : nil
             ].compactMap { $0 }
         }
-        guard let minimum = values.min(), let maximum = values.max(), maximum > minimum else {
-            return 3400...3900
+        guard let minimum = values.min(), let maximum = values.max() else {
+            return 3000...4600
         }
-        let padding = max(30, (maximum - minimum) * 0.5)
+        let span = max(maximum - minimum, 80)
+        let padding = max(24, span * 0.14)
         return (minimum - padding)...(maximum + padding)
+    }
+
+    private var capacitySubtitle: String {
+        guard let latest = filtered.last else {
+            return "NCC / AppleRawMax / Qmax 与设计容量参考线"
+        }
+        let model = latest.deviceModelName ?? latest.deviceKind.displayName
+        if let design = latest.effectiveDesignCapacity {
+            return "\(model) · 设计容量 \(PulseFormat.number(design, digits: 0)) mAh"
+        }
+        return "\(model) · 设计容量待补全"
     }
 
     private var selectedRecord: BatteryRecord? {
@@ -91,45 +104,81 @@ struct TrendsTab: View {
 
     // MARK: - C-06 容量与健康度多轨趋势
 
+    /// 7 点滑动均值：抑制单日 FCC 抖动造成的锯齿，趋势更易读。
+    private var smoothedNCCSeries: [DatedValue] {
+        let points = filtered.compactMap { record -> DatedValue? in
+            guard let ncc = record.nominalChargeCapacity else { return nil }
+            return DatedValue(date: record.analysisDate, value: ncc)
+        }
+        guard points.count > 3 else { return points }
+        let halfWindow = 3
+        return points.indices.map { index in
+            let start = max(0, index - halfWindow)
+            let end = min(points.count - 1, index + halfWindow)
+            let slice = points[start...end]
+            let average = slice.reduce(0.0) { $0 + $1.value } / Double(slice.count)
+            return DatedValue(date: points[index].date, value: average)
+        }
+    }
+
+    private var xAxisDates: [Date] {
+        guard let first = filtered.first?.analysisDate, let last = filtered.last?.analysisDate else { return [] }
+        let span = last.timeIntervalSince(first)
+        guard span > 0 else { return [first] }
+        return [first, first.addingTimeInterval(span / 3), first.addingTimeInterval(span * 2 / 3)]
+    }
+
     private var capacityTrendCard: some View {
-        PulseCard("容量与健康度", subtitle: "NCC / AppleRawMax / Qmax 与设计容量参考线", accent: PulsePalette.cyan) {
+        PulseCard("容量与健康度", subtitle: capacitySubtitle, accent: PulsePalette.cyan) {
             Chart {
+                ForEach(smoothedNCCSeries) { point in
+                    AreaMark(
+                        x: .value("日期", point.date),
+                        y: .value("容量", point.value)
+                    )
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [PulsePalette.cyan.opacity(0.14), PulsePalette.cyan.opacity(0.01)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .interpolationMethod(.catmullRom)
+
+                    LineMark(
+                        x: .value("日期", point.date),
+                        y: .value("容量", point.value),
+                        series: .value("系列", "NCC 均值")
+                    )
+                    .foregroundStyle(PulsePalette.cyan)
+                    .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.catmullRom)
+                }
+
                 ForEach(filtered) { record in
                     if let ncc = record.nominalChargeCapacity {
-                        AreaMark(
+                        PointMark(
                             x: .value("日期", record.analysisDate),
                             y: .value("容量", ncc)
                         )
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [PulsePalette.cyan.opacity(0.20), PulsePalette.cyan.opacity(0.02)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                        .interpolationMethod(.monotone)
-
-                        LineMark(
-                            x: .value("日期", record.analysisDate),
-                            y: .value("容量", ncc)
-                        )
-                        .foregroundStyle(PulsePalette.cyan)
-                        .lineStyle(StrokeStyle(lineWidth: 2))
-                        .interpolationMethod(.monotone)
+                        .symbolSize(10)
+                        .foregroundStyle(PulsePalette.cyan.opacity(0.28))
                     }
-                    if let raw = record.appleRawMaxCapacity {
+                    if showCellMetrics, let raw = record.appleRawMaxCapacity {
                         LineMark(
                             x: .value("日期", record.analysisDate),
-                            y: .value("AppleRawMax", Double(raw))
+                            y: .value("AppleRawMax", Double(raw)),
+                            series: .value("系列", "RawMax")
                         )
                         .foregroundStyle(PulsePalette.emerald)
                         .lineStyle(StrokeStyle(lineWidth: 1.4, dash: [5, 4]))
                         .interpolationMethod(.monotone)
                     }
-                    if let qmax = record.qmaxCell0 {
+                    if showCellMetrics, let qmax = record.qmaxCell0 {
                         LineMark(
                             x: .value("日期", record.analysisDate),
-                            y: .value("Qmax", Double(qmax))
+                            y: .value("Qmax", Double(qmax)),
+                            series: .value("系列", "Qmax")
                         )
                         .foregroundStyle(PulsePalette.indigo)
                         .lineStyle(StrokeStyle(lineWidth: 1.2, dash: [2, 3]))
@@ -137,10 +186,10 @@ struct TrendsTab: View {
                     }
                 }
 
-                if let design = filtered.last?.resolvedDesignCapacity {
+                if let design = filtered.last?.effectiveDesignCapacity {
                     RuleMark(y: .value("设计容量", design))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [6, 5]))
-                        .foregroundStyle(PulsePalette.secondaryText)
+                        .foregroundStyle(PulsePalette.secondaryText.opacity(0.8))
                 }
 
                 if let selectedDate {
@@ -151,24 +200,61 @@ struct TrendsTab: View {
             }
             .chartXSelection(value: $selectedDate)
             .chartYScale(domain: capacityDomain)
-            .frame(height: 216)
-            .chartYAxis { AxisMarks(position: .leading) { AxisValueLabel().font(.caption2) } }
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel().font(.caption2) } }
+            .frame(height: 208)
+            .chartYAxis {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                        .foregroundStyle(PulsePalette.secondaryText.opacity(0.16))
+                    AxisValueLabel {
+                        if let number = value.as(Double.self) {
+                            Text(PulseFormat.number(number, digits: 0))
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(PulsePalette.tertiaryText)
+                        }
+                    }
+                }
+            }
+            .chartXAxis {
+                AxisMarks(values: xAxisDates) { value in
+                    AxisValueLabel {
+                        if let date = value.as(Date.self) {
+                            Text(PulseFormat.monthDay(date))
+                                .font(.caption2)
+                                .foregroundStyle(PulsePalette.tertiaryText)
+                        }
+                    }
+                }
+            }
 
-            HStack(spacing: 10) {
-                legendDot(color: PulsePalette.cyan, text: "NCC")
-                legendDot(color: PulsePalette.emerald, text: "AppleRawMax")
-                legendDot(color: PulsePalette.indigo, text: "QmaxCell0")
-                Spacer()
+            HStack(spacing: 12) {
+                legendDot(color: PulsePalette.cyan, text: "NCC 均值")
+                if showCellMetrics {
+                    legendDot(color: PulsePalette.emerald, text: "RawMax")
+                    legendDot(color: PulsePalette.indigo, text: "Qmax")
+                }
+                Spacer(minLength: 0)
                 if let record = selectedRecord {
-                    Text("\(PulseFormat.monthDay(record.analysisDate)) · \(PulseFormat.percent(record.resolvedHealthPercentage, digits: 2))")
+                    Text("\(PulseFormat.monthDay(record.analysisDate)) · \(PulseFormat.percent(record.resolvedHealthPercentage, digits: 1))")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(PulsePalette.primaryText)
-                } else if let design = filtered.last?.resolvedDesignCapacity {
-                    Text("设计 \(PulseFormat.number(design, digits: 0)) mAh")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(PulsePalette.secondaryText)
+                } else if let latest = filtered.last {
+                    Text(PulseFormat.percent(latest.resolvedHealthPercentage, digits: 1))
+                        .font(.caption2.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(PulsePalette.healthColor(latest.resolvedHealthPercentage))
                 }
+            }
+
+            HStack {
+                Text(showCellMetrics ? "已叠加 RawMax / Qmax 电芯曲线" : "仅显示真实容量趋势，避免量程被电芯极值拉大")
+                    .font(.caption2)
+                    .foregroundStyle(PulsePalette.tertiaryText)
+                Spacer(minLength: 8)
+                Button(showCellMetrics ? "隐藏电芯曲线" : "叠加电芯曲线") {
+                    withAnimation(.smooth(duration: 0.2)) { showCellMetrics.toggle() }
+                }
+                .font(.caption2.weight(.semibold))
+                .buttonStyle(.glass)
+                .controlSize(.mini)
             }
         }
     }
@@ -393,8 +479,31 @@ struct TrendsTab: View {
                         }
                     }
                     .frame(height: 190)
-                    .chartYAxis { AxisMarks(position: .leading) { AxisValueLabel().font(.caption2) } }
-                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel().font(.caption2) } }
+                    .chartYScale(domain: 65...110)
+                    .chartYAxis {
+                        AxisMarks(position: .leading, values: [70, 80, 90, 100, 110]) { value in
+                            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                                .foregroundStyle(PulsePalette.secondaryText.opacity(0.16))
+                            AxisValueLabel {
+                                if let number = value.as(Double.self) {
+                                    Text("\(Int(number))%")
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(PulsePalette.tertiaryText)
+                                }
+                            }
+                        }
+                    }
+                    .chartXAxis {
+                        AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                            AxisValueLabel {
+                                if let date = value.as(Date.self) {
+                                    Text(PulseFormat.monthDay(date))
+                                        .font(.caption2)
+                                        .foregroundStyle(PulsePalette.tertiaryText)
+                                }
+                            }
+                        }
+                    }
 
                     HStack {
                         Text(prediction.message)
@@ -450,9 +559,32 @@ struct TrendsTab: View {
                         .foregroundStyle(PulsePalette.indigo)
                     }
                 }
+                .chartYScale(domain: 60...110)
                 .frame(height: 170)
-                .chartYAxis { AxisMarks(position: .leading) { AxisValueLabel().font(.caption2) } }
-                .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel().font(.caption2) } }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: [60, 80, 100]) { value in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                            .foregroundStyle(PulsePalette.secondaryText.opacity(0.16))
+                        AxisValueLabel {
+                            if let number = value.as(Double.self) {
+                                Text("\(Int(number))%")
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(PulsePalette.tertiaryText)
+                            }
+                        }
+                    }
+                }
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                        AxisValueLabel {
+                            if let date = value.as(Date.self) {
+                                Text(PulseFormat.monthDay(date))
+                                    .font(.caption2)
+                                    .foregroundStyle(PulsePalette.tertiaryText)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

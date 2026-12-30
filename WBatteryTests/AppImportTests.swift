@@ -34,7 +34,8 @@ struct AppImportTests {
             "bug_type": "211",
             "os_version": "iPhone OS 27.2.1 (24B156)",
             "timestamp": "2026-12-30 08:00:12.00 +0800",
-            "name": "Analytics"
+            "name": "Analytics",
+            "product": "iPhone16,1"
         ]
         let battery: [String: Any] = [
             "name": "BatteryConfigValueHistogramFinal_V2",
@@ -136,6 +137,22 @@ struct AppImportTests {
         #expect(records.count == 1)
         #expect(records.first?.cycleCount == 189)
         #expect(records.first?.cellStabilityRank != nil)
+        // 原生日志通过 hardware identifier 补全机型与额定容量
+        #expect(records.first?.hardwareIdentifier == "iPhone16,1")
+        #expect(records.first?.deviceModelName == "iPhone 15 Pro")
+        #expect(records.first?.effectiveDesignCapacity == 3274)
+        #expect(records.first?.resolvedHealthPercentage != nil)
+
+        // 无硬件标识时用系统健康度反推设计容量
+        let fallback = BatteryCapacityCatalog.resolve(
+            hardwareIdentifier: nil,
+            modelName: nil,
+            deviceKind: .iphone,
+            ncc: 3400,
+            maximumCapacityPercent: 85
+        )
+        #expect(fallback.designCapacity == 4000)
+        #expect(fallback.source == "settings_percent")
 
         let batches = try context.fetch(FetchDescriptor<ImportBatch>())
         #expect(batches.count == 1)

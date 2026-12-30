@@ -175,15 +175,28 @@ final class BatteryRecord {
         set { sourceKindRaw = newValue.rawValue }
     }
 
+    /// 设计容量：优先落库值，其次按硬件标识/机型名从目录补全，
+    /// 最后由日志里的 MaximumCapacityPercent 反推，保证健康度总能显示。
+    var effectiveDesignCapacity: Double? {
+        if let design = resolvedDesignCapacity, design > 0 { return design }
+        return BatteryCapacityCatalog.resolve(
+            hardwareIdentifier: hardwareIdentifier,
+            modelName: deviceModelName,
+            deviceKind: deviceKind,
+            ncc: nominalChargeCapacity,
+            maximumCapacityPercent: maximumCapacityPercent
+        ).designCapacity
+    }
+
     var computedHealthPercentage: Double? {
-        guard let ncc = nominalChargeCapacity, let design = resolvedDesignCapacity, design > 0 else {
+        guard let ncc = nominalChargeCapacity, let design = effectiveDesignCapacity, design > 0 else {
             return nil
         }
         return ncc / design * 100.0
     }
 
     var resolvedHealthPercentage: Double? {
-        healthPercentage ?? computedHealthPercentage
+        healthPercentage ?? computedHealthPercentage ?? maximumCapacityPercent
     }
 
     var healthFraction: Double? {

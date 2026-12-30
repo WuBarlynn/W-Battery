@@ -52,6 +52,7 @@ struct RootTabView: View {
                 appState.pendingFileURLs = [url]
             }
             #endif
+            BatchImportEngine.backfillDesignCapacities(context: context)
             inbox.refresh()
             if let first = inbox.batches.first, appState.pendingInboxBatch == nil {
                 appState.pendingInboxBatch = first.manifest.batchID

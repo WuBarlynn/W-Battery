@@ -80,16 +80,22 @@ enum DeviceProfileCatalog {
         records
             .filter { $0.deviceKind == device }
             .sorted { $0.analysisDate > $1.analysisDate }
-            .compactMap { $0.resolvedDesignCapacity }
+            .compactMap { $0.effectiveDesignCapacity }
             .first
     }
 
     static func modelName(for device: DeviceKind, records: [BatteryRecord]) -> String {
-        let name = records
+        let latest = records
             .filter { $0.deviceKind == device }
             .sorted { $0.analysisDate > $1.analysisDate }
-            .compactMap { $0.deviceModelName }
-            .first ?? device.displayName
+            .first
+        let name = latest?.deviceModelName
+            ?? BatteryCapacityCatalog.displayName(
+                hardwareIdentifier: latest?.hardwareIdentifier,
+                modelName: nil,
+                deviceKind: device
+            )
+            ?? device.displayName
         if device == .watch, name.hasPrefix("iPhone") {
             return "配对手机 · \(name)"
         }

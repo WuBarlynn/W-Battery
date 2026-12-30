@@ -574,8 +574,43 @@ final class BatchImportEngine {
         return count
     }
 
+    /// 为缺少设计容量的历史记录补全机型与额定容量（原生日志导入的旧版本没有该字段）。
+    static func backfillDesignCapacities(context: ModelContext) {
+        guard let records = try? context.fetch(FetchDescriptor<BatteryRecord>()) else { return }
+        var changed = false
+        for record in records {
+            let hasDesign = (record.resolvedDesignCapacity ?? 0) > 0
+            let hasName = !(record.deviceModelName ?? "").isEmpty
+            guard !hasDesign || !hasName else { continue }
+            let resolution = BatteryCapacityCatalog.resolve(
+                hardwareIdentifier: record.hardwareIdentifier,
+                modelName: record.deviceModelName,
+                deviceKind: record.deviceKind,
+                ncc: record.nominalChargeCapacity,
+                maximumCapacityPercent: record.maximumCapacityPercent
+            )
+            if !hasDesign, let design = resolution.designCapacity, design > 0 {
+                record.resolvedDesignCapacity = design
+                record.capacityProfileSource = resolution.source
+                changed = true
+            }
+            if !hasName, let name = resolution.modelName {
+                record.deviceModelName = name
+                changed = true
+            }
+            if record.healthPercentage == nil,
+               let ncc = record.nominalChargeCapacity,
+               let design = record.resolvedDesignCapacity, design > 0 {
+                record.healthPercentage = ncc / design * 100
+                changed = true
+            }
+        }
+        if changed { try? context.save() }
+    }
+
     /// 导入完成后重算低温异常标记与 30 日稳健稳定分。
     static func recalculateStability(context: ModelContext) {
+        backfillDesignCapacities(context: context)
         let descriptor = FetchDescriptor<BatteryRecord>(sortBy: [SortDescriptor(\BatteryRecord.analysisDate)])
         guard let records = try? context.fetch(descriptor), !records.isEmpty else { return }
 

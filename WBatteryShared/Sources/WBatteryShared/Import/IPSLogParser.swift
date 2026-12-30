@@ -130,6 +130,23 @@ public enum IPSLogParser {
             record.rawLineJSON = rawLine
             record.extraAttributesJSON = selectedEventJSON(selectedEvent)
             applyBatteryEvent(selectedEvent, to: &record)
+            record.hardwareIdentifier = summary.hardwareIdentifier
+            let capacity = BatteryCapacityCatalog.resolve(
+                hardwareIdentifier: summary.hardwareIdentifier,
+                modelName: record.deviceModelName,
+                deviceKind: kind,
+                ncc: record.nominalChargeCapacity,
+                maximumCapacityPercent: record.maximumCapacityPercent
+            )
+            record.deviceModelName = capacity.modelName
+            record.resolvedDesignCapacity = capacity.designCapacity
+            record.capacityProfileSource = capacity.source
+            if capacity.modelName != nil { record.modelIdentitySource = "catalog" }
+            if record.healthPercentage == nil,
+               let ncc = record.nominalChargeCapacity,
+               let design = capacity.designCapacity, design > 0 {
+                record.healthPercentage = ncc / design * 100
+            }
             summary.deviceKind = kind
             summary.batteryRecord = record
         } else {

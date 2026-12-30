@@ -190,7 +190,7 @@ struct OverviewTab: View {
                         label: "当前 NCC",
                         value: PulseFormat.number(latest?.nominalChargeCapacity, digits: 0),
                         unit: "mAh",
-                        caption: "设计容量 \(PulseFormat.number(latest?.resolvedDesignCapacity, digits: 0)) mAh"
+                        caption: "设计容量 \(PulseFormat.number(latest?.effectiveDesignCapacity, digits: 0)) mAh"
                     )
                     HStack(spacing: 6) {
                         PulseStatusPill(text: "\(PulseFormat.int(latest?.cycleCount)) 次循环", tint: PulsePalette.indigo, symbol: "arrow.triangle.2.circlepath")
