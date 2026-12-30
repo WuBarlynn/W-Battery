@@ -78,7 +78,7 @@ final class ShareViewController: UIViewController {
         }
 
         guard let batchDirectory = AppGroupConstants.batchDirectoryURL(batchID: batchID) else {
-            await finish(message: "未配置 App Group，无法写入共享收件箱")
+            await finish(message: "当前安装包的签名未启用 App Group，无法通过分享接收文件。\n请打开 W Battery → 导入与档案 → 选择文件导入。")
             return
         }
         let directory = batchDirectory.appendingPathComponent(AppGroupConstants.filesDirectoryName, isDirectory: true)

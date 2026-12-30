@@ -41,6 +41,10 @@ struct WBatteryApp: App {
                 .environment(importEngine)
                 .modelContainer(container)
                 .onOpenURL { url in
+                    if url.isFileURL {
+                        appState.pendingFileURLs = [url]
+                        return
+                    }
                     guard url.scheme == AppGroupConstants.urlScheme else { return }
                     let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
                     if let value = components?.queryItems?.first(where: { $0.name == "batch" })?.value,

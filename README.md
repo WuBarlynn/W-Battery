@@ -106,6 +106,35 @@ git push origin v1.0.0
 
 GitHub Actions 在 `macos-26` 上运行测试、构建 **未签名 IPA**、打包 `.app` 与 dSYM，并创建 GitHub Release。未签名 IPA 需通过 AltStore / Sideloadly 等工具侧载，或使用自己的证书重签。
 
+## 企业签名与 App Group（分享导入）
+
+系统分享扩展依赖 App Group 把文件写入共享容器。**App Group 由代码签名 entitlements 与描述文件共同授予**，而 Release 产物是未签名 IPA，因此重新签名时必须满足：
+
+1. 在企业开发者账号 → Identifiers → App Groups 注册 `group.com.wubarlynn.wbattery`（或改成自己的 Group）。
+2. 为 `com.wubarlynn.wbattery` 与 `com.wubarlynn.wbattery.ShareExtension` 两个 **显式 App ID** 启用该 App Group（通配符 App ID 不支持 App Group）。
+3. 用同一个 Team 为两个 App ID 重新生成描述文件。
+4. 重新签名时，主 App 和 `PlugIns/WBatteryShareExtension.appex` 必须各自使用对应描述文件，并保留 entitlements。
+
+签名后核验：
+
+```bash
+codesign -d --entitlements :- Payload/WBattery.app
+codesign -d --entitlements :- Payload/WBattery.app/PlugIns/WBatteryShareExtension.appex
+security cms -D -i Payload/WBattery.app/embedded.mobileprovision \
+  | plutil -extract Entitlements.com.apple.security.application-groups xml1 -o - -
+```
+
+两者都应包含 `group.com.wubarlynn.wbattery`。若使用自有 Group，可用构建变量覆盖，无需改代码：
+
+```bash
+xcodebuild -project WBattery.xcodeproj -scheme WBattery \
+  -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+  APP_GROUP_ID=group.yourcompany.wbattery \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+```
+
+无法启用 App Group 时，App 仍可正常导入：使用「选择文件导入」，或在「文件」App 中对 `.sqlite` / `.ips` 选择「用 W Battery 打开」；只有系统分享扩展需要 App Group。
+
 ## 数据与隐私
 
 - 不发起任何网络请求，不上传任何数据

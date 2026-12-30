@@ -32,6 +32,7 @@ struct ImportHubTab: View {
             ScrollView {
                 VStack(spacing: 14) {
                     quickActions
+                    if AppGroupConstants.containerURL() == nil { appGroupWarningCard }
                     if inbox.hasPending { inboxCard }
                     batchHistoryCard
                     deviceProfileCard
@@ -86,6 +87,13 @@ struct ImportHubTab: View {
             showBatchSheet = true
             appState.pendingInboxBatch = nil
         }
+        .task(id: appState.pendingFileURLs) {
+            guard !appState.pendingFileURLs.isEmpty else { return }
+            let urls = appState.pendingFileURLs
+            appState.pendingFileURLs = []
+            await engine.stage(urls: urls, entryPoint: .openURL, context: context)
+            showBatchSheet = true
+        }
     }
 
     // MARK: - 快速导入
@@ -131,6 +139,24 @@ struct ImportHubTab: View {
             Text("支持一次多选 BatteryData.sqlite + -wal + -shm，或一次框选数十份 Analytics-*.ips.ca.synced 日志。所有解析均在本地完成。")
                 .font(.caption2)
                 .foregroundStyle(PulsePalette.secondaryText)
+        }
+    }
+
+    /// 企业签名/未配置 App Group 时，分享扩展无法写入共享容器，给出可执行的替代路径。
+    private var appGroupWarningCard: some View {
+        PulseCard("系统分享当前不可用", subtitle: "未配置 App Group", accent: PulsePalette.amber) {
+            Text("当前安装包的签名未启用 App Group（\(AppGroupConstants.identifier)），系统分享无法把文件交给 W Battery。")
+                .font(.caption)
+                .foregroundStyle(PulsePalette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("仍可正常导入：点上方「选择文件导入」，或在「文件」App 中长按 .sqlite / .ips 文件 → 共享 → 用 W Battery 打开。")
+                .font(.caption2)
+                .foregroundStyle(PulsePalette.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("如需分享扩展：请在签名描述文件中为 App 与扩展同时启用 App Group \(AppGroupConstants.identifier)，并确认扩展使用自己的描述文件重新签名。")
+                .font(.caption2)
+                .foregroundStyle(PulsePalette.amber)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

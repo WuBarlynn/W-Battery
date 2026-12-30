@@ -2,7 +2,12 @@ import Foundation
 
 /// App Group 共享容器与收件箱路径常量。主 App 与 Share Extension 共用同一套目录约定。
 public enum AppGroupConstants {
-    public static let identifier = "group.com.wubarlynn.wbattery"
+    /// 默认 App Group；可在 xcodebuild 时通过 APP_GROUP_ID 覆盖，
+    /// 运行期从 Info.plist 的 WBatteryAppGroup 读取，便于企业签名使用自有 Group。
+    public static let defaultIdentifier = "group.com.wubarlynn.wbattery"
+    public static var identifier: String {
+        (Bundle.main.object(forInfoDictionaryKey: "WBatteryAppGroup") as? String) ?? defaultIdentifier
+    }
     public static let sharedInboxDirectoryName = "SharedInbox"
     public static let pendingCompanionsDirectoryName = "PendingCompanions"
     public static let manifestFileName = "manifest.json"

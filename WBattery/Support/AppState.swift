@@ -10,6 +10,8 @@ final class AppState {
     var trendRange: TrendRange = .month
     var toastMessage: String?
     var pendingInboxBatch: UUID?
+    /// 「用其它 App 打开」或拖入的文件 URL，等待导入中心消费。
+    var pendingFileURLs: [URL] = []
 
     private var toastTask: Task<Void, Never>?
 

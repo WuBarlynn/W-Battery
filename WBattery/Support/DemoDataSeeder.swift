@@ -237,6 +237,50 @@ enum DemoDataSeeder {
         BatchImportEngine.recalculateStability(context: context)
     }
 
+    /// 生成一份用于本地验证导入弹窗的 .ips 夹具（仅 DEBUG）。
+    static func makeDemoImportFile() -> URL? {
+        let header: [String: Any] = [
+            "bug_type": "211",
+            "os_version": "iPhone OS 27.2.1 (24B156)",
+            "timestamp": "2026-12-30 08:00:12.00 +0800",
+            "name": "Analytics"
+        ]
+        let battery: [String: Any] = [
+            "name": "BatteryConfigValueHistogramFinal_V2",
+            "uuid": "DEMO-BATTERY",
+            "message": [
+                "last_value_NominalChargeCapacity": 3736,
+                "last_value_CycleCount": 189,
+                "last_value_MinimumFCC": 1514,
+                "last_value_MaximumFCC": 3793,
+                "last_value_MinimumTemperature": 51,
+                "last_value_MaximumTemperature": 501,
+                "last_value_AverageTemperature": 30,
+                "last_value_MaximumDischargeCurrent": -6661,
+                "last_value_UpdateTime": 1798569487,
+                "last_value_AppleRawMaxCapacity": 3782,
+                "last_value_QmaxCell0": 3862,
+                "derived_value_FCCFluctuationAmplitude": 2279,
+                "derived_value_QmaxDispersion": 58
+            ]
+        ]
+        var lines: [String] = []
+        for object in [header, battery] {
+            guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]),
+                  let line = String(data: data, encoding: .utf8) else { return nil }
+            lines.append(line)
+        }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("wbattery-demo-import", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent("Analytics-2026-12-30-080012.ips.ca.synced")
+        do {
+            try (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
     private static func watchPayload(seed: Int) -> String {
         var segments: [[String: Any]] = []
         for index in 0..<96 {

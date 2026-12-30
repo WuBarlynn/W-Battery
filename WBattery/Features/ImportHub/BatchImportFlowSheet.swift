@@ -29,6 +29,11 @@ struct BatchImportFlowSheet: View {
                                 .foregroundStyle(PulsePalette.coral)
                         }
                         fileListCard
+                        if engine.selectedFiles.isEmpty {
+                            emptySelectionCard
+                        } else {
+                            confirmImportButton
+                        }
                     case .committing:
                         PulseCard("正在写入", subtitle: "单个 SwiftData 事务提交", accent: PulsePalette.cyan) {
                             HStack(spacing: 10) {
@@ -185,6 +190,42 @@ struct BatchImportFlowSheet: View {
         }
     }
 
+    /// 内容区内的主确认按钮：即使底部快捷条在小屏或手势区域不可达，也始终可点。
+    private var confirmImportButton: some View {
+        Button(action: commitImport) {
+            Label("确认导入（\(engine.selectedRecordCount) 条记录）", systemImage: "checkmark.circle.fill")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.glassProminent)
+        .accessibilityHint("将预览中勾选的记录写入本地数据库")
+    }
+
+    private var emptySelectionCard: some View {
+        PulseCard("没有可写入的新记录", subtitle: "按钮不可用时会在这里说明原因", accent: PulsePalette.amber) {
+            Text("重复 \(engine.duplicateFileCount) 个 · 无电池数据 \(engine.noDataFileCount) 个 · 失败 \(engine.failedFileCount) 个")
+                .font(.caption)
+                .foregroundStyle(PulsePalette.primaryText)
+            Text("重复文件已按 MD5 / SHA-256 自动跳过，不会产生脏数据。若这份数据库确实需要重新覆盖，请先删除对应记录或换一个文件名后再导入。")
+                .font(.caption2)
+                .foregroundStyle(PulsePalette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            if engine.failedFileCount > 0 {
+                Text("失败文件请在下方逐文件明细中查看原因；常见原因是文件损坏、只选到了 -wal/-shm，或不是 SQLite 数据库。")
+                    .font(.caption2)
+                    .foregroundStyle(PulsePalette.tertiaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func commitImport() {
+        finishedBatchID = engine.commit(context: context)
+        if let finishedBatchID {
+            appState.showToast("已写入批次 \(finishedBatchID.uuidString.prefix(8))")
+        }
+    }
+
     private func statusColor(_ status: ImportedFileStatus) -> Color {
         switch status {
         case .parsedReady: return PulsePalette.emerald
@@ -229,18 +270,12 @@ struct BatchImportFlowSheet: View {
                     .buttonStyle(.glass)
                     .frame(maxWidth: .infinity)
 
-                    Button {
-                        finishedBatchID = engine.commit(context: context)
-                        if let finishedBatchID {
-                            appState.showToast("已写入批次 \(finishedBatchID.uuidString.prefix(8))")
-                        }
-                    } label: {
-                        Text("确认导入（\(engine.selectedRecordCount) 条记录）")
+                    Button(action: commitImport) {
+                        Text("确认导入（\(engine.selectedRecordCount) 条）")
                             .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.glass)
                     .disabled(engine.selectedFiles.isEmpty)
                     .frame(maxWidth: .infinity)
                 case .finished:

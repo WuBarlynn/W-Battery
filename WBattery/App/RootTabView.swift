@@ -41,9 +41,16 @@ struct RootTabView: View {
         .onChange(of: appState.pendingInboxBatch) { _, newValue in
             if newValue != nil { selection = 3 }
         }
+        .onChange(of: appState.pendingFileURLs) { _, newValue in
+            if !newValue.isEmpty { selection = 3 }
+        }
         .task {
             #if DEBUG
             DemoDataSeeder.seedIfRequested(context: context)
+            if ProcessInfo.processInfo.arguments.contains("-WBDemoImport"),
+               let url = DemoDataSeeder.makeDemoImportFile() {
+                appState.pendingFileURLs = [url]
+            }
             #endif
             inbox.refresh()
             if let first = inbox.batches.first, appState.pendingInboxBatch == nil {
