@@ -241,11 +241,14 @@ final class BatchImportEngine {
         }
 
         for item in standalone {
-            let kind = IPSLogParser.classify(fileName: item.name)
+            var kind = IPSLogParser.classify(fileName: item.name)
+            if kind == .unknown {
+                kind = FileFormatSniffer.kind(at: item.url, fallbackFileName: item.name)
+            }
             var file = PendingFile(fileName: item.name, stagedURL: item.url, kind: kind)
             if kind == .unknown {
                 file.status = .failed
-                file.errorMessage = "不支持的文件类型"
+                file.errorMessage = "不支持的文件类型（未检测到 SQLite 或 Analytics 日志特征）"
             }
             pending.append(file)
         }

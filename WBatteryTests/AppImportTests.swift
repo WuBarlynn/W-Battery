@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SQLite3
 import Testing
 import WBatteryShared
 @testable import WBattery
@@ -187,5 +188,55 @@ struct AppImportTests {
         #expect(records.filter { $0.isThermalFCCAnomaly }.count == 2)
         #expect(records.last?.cellStabilityRank == "S")
         #expect(records.last?.thermalAnomalyReason != nil)
+    }
+
+    @Test("SQLite 旧库经批量引擎导入并提交")
+    func sqliteLegacyImport() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("wbattery-sqlite-e2e-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let databaseURL = directory.appendingPathComponent("BatteryData.sqlite")
+        do {
+            let database = try SQLiteDatabase(path: databaseURL.path, flags: SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE)
+            try database.execute("PRAGMA user_version=19;")
+            try database.execute("""
+            CREATE TABLE battery_data (
+                file_name TEXT UNIQUE, analysis_date TEXT, nominal_charge_capacity REAL,
+                cycle_count INTEGER, health_percentage REAL, batteryxxdata TEXT
+            );
+            """)
+            try database.execute("""
+            INSERT INTO battery_data (file_name, analysis_date, nominal_charge_capacity, cycle_count, health_percentage, batteryxxdata)
+            VALUES ('Analytics-2026-12-30-080012.ips.ca.synced', '1798560000.0', 3736, 189, 101.19,
+                    '{"last_value_MinimumFCC":1514,"last_value_MaximumFCC":3793,"last_value_MinimumTemperature":51}');
+            """)
+        }
+
+        let engine = BatchImportEngine()
+        await engine.stage(urls: [databaseURL], entryPoint: .filePicker, context: context)
+        #expect(engine.pendingFiles.count == 1)
+        #expect(engine.pendingFiles.first?.status == .parsedReady)
+        #expect(engine.selectedRecordCount == 1)
+
+        let batchID = engine.commit(context: context)
+        #expect(batchID != nil)
+
+        let records = try context.fetch(FetchDescriptor<BatteryRecord>())
+        #expect(records.count == 1)
+        #expect(records.first?.cycleCount == 189)
+        #expect(records.first?.minimumFCC == 1514)
+        #expect(abs((records.first?.minimumTemperatureC ?? 0) - 5.1) < 0.001)
+
+        let second = BatchImportEngine()
+        await second.stage(urls: [databaseURL], entryPoint: .filePicker, context: context)
+        #expect(second.pendingFiles.first?.status == .skippedDuplicate)
+        #expect(second.selectedRecordCount == 0)
+        second.setOverwriteDuplicates(true)
+        #expect(second.pendingFiles.first?.status == .parsedReady)
+        #expect(second.selectedRecordCount == 1)
+
+        try? FileManager.default.removeItem(at: directory)
     }
 }

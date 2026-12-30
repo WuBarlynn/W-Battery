@@ -77,15 +77,19 @@ final class ShareViewController: UIViewController {
             return
         }
 
-        guard let batchDirectory = AppGroupConstants.batchDirectoryURL(batchID: batchID) else {
-            await finish(message: "当前安装包的签名未启用 App Group，无法通过分享接收文件。\n请打开 W Battery → 导入与档案 → 选择文件导入。")
-            return
+        let sharedBatchDirectory = AppGroupConstants.batchDirectoryURL(batchID: batchID)
+        let directory: URL
+        if let sharedBatchDirectory {
+            directory = sharedBatchDirectory.appendingPathComponent(AppGroupConstants.filesDirectoryName, isDirectory: true)
+        } else {
+            // 企业签名未启用 App Group：退化为「保存到文件 App」，用户再用兼容模式导入。
+            directory = FileManager.default.temporaryDirectory
+                .appendingPathComponent("wbattery-share-\(batchID.uuidString)", isDirectory: true)
         }
-        let directory = batchDirectory.appendingPathComponent(AppGroupConstants.filesDirectoryName, isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         } catch {
-            await finish(message: "创建收件箱失败")
+            await finish(message: "创建临时目录失败")
             return
         }
         filesDirectory = directory
@@ -102,13 +106,19 @@ final class ShareViewController: UIViewController {
             }
         }
 
+        guard let sharedBatchDirectory else {
+            let urls = entries.map { directory.appendingPathComponent($0.fileName) }
+            await presentExportPicker(urls: urls)
+            return
+        }
+
         let manifest = ShareInboxManifest(
             batchID: batchID,
             createdAt: Date(),
             sourceApp: "shareExtension",
             files: entries
         )
-        try? manifest.write(to: batchDirectory)
+        try? manifest.write(to: sharedBatchDirectory)
 
         if entries.isEmpty {
             await finish(message: "未能读取所选文件，请改用「文件」App 分享")
@@ -135,6 +145,23 @@ final class ShareViewController: UIViewController {
             }
         } else {
             await finish(message: "已存入收件箱，请打开 W Battery 完成导入")
+        }
+    }
+
+    /// App Group 不可用时，把接收到的文件交给系统「存储到文件」，随后用 App 内兼容模式导入。
+    private func presentExportPicker(urls: [URL]) async {
+        await MainActor.run {
+            spinner.stopAnimating()
+            titleLabel.text = "当前签名未启用 App Group"
+            detailLabel.text = "点「存储到文件」保存后，打开 W Battery → 导入与档案 → 兼容模式导入。"
+            openButton.isHidden = true
+            guard !urls.isEmpty else {
+                extensionContext?.completeRequest(returningItems: nil)
+                return
+            }
+            let picker = UIDocumentPickerViewController(forExporting: urls, asCopy: true)
+            picker.delegate = self
+            present(picker, animated: true)
         }
     }
 
@@ -186,6 +213,16 @@ final class ShareViewController: UIViewController {
             openButton.isHidden = receivedCount == 0
         }
         try? await Task.sleep(for: .seconds(1.4))
+        extensionContext?.completeRequest(returningItems: nil)
+    }
+}
+
+extension ShareViewController: UIDocumentPickerDelegate {
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        extensionContext?.completeRequest(returningItems: nil)
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
         extensionContext?.completeRequest(returningItems: nil)
     }
 }
