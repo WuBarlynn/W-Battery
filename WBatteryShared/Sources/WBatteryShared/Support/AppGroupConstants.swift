@@ -27,6 +27,28 @@ public enum AppGroupConstants {
     public static let filesDirectoryName = "files"
     public static let urlScheme = "wbattery"
 
+    /// 所有当前签名可访问的容器（去重，保持配置优先顺序）。
+    public static let accessibleContainers: [(identifier: String, url: URL)] = {
+        var seen = Set<String>()
+        var result: [(String, URL)] = []
+        for candidate in ([configuredIdentifier] + grantedAppGroups) where !seen.contains(candidate) {
+            seen.insert(candidate)
+            if let url = containerURL(for: candidate) {
+                result.append((candidate, url))
+            }
+        }
+        return result
+    }()
+
+    public static var accessibleContainerURLs: [URL] {
+        accessibleContainers.map { $0.url }
+    }
+
+    /// 主 App 与分享扩展都会遍历这些收件箱，避免各自选中不同容器导致交接失败。
+    public static var accessibleInboxRootURLs: [URL] {
+        accessibleContainerURLs.map { $0.appendingPathComponent(sharedInboxDirectoryName, isDirectory: true) }
+    }
+
     public static func containerURL(for group: String) -> URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
     }

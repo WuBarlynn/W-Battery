@@ -249,6 +249,16 @@ struct BatchImportFlowSheet: View {
                     .foregroundStyle(PulsePalette.tertiaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if engine.duplicateFileCount > 0 {
+                Button {
+                    engine.setOverwriteDuplicates(true)
+                } label: {
+                    Label("重新导入 \(engine.duplicateFileCount) 个重复文件（覆盖）", systemImage: "arrow.clockwise")
+                        .font(.caption.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                }
+                .buttonStyle(.glassProminent)
+            }
         }
     }
 

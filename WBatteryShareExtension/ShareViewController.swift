@@ -77,15 +77,10 @@ final class ShareViewController: UIViewController {
             return
         }
 
-        let sharedBatchDirectory = AppGroupConstants.batchDirectoryURL(batchID: batchID)
-        let directory: URL
-        if let sharedBatchDirectory {
-            directory = sharedBatchDirectory.appendingPathComponent(AppGroupConstants.filesDirectoryName, isDirectory: true)
-        } else {
-            // 企业签名未启用 App Group：退化为「保存到文件 App」，用户再用兼容模式导入。
-            directory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("wbattery-share-\(batchID.uuidString)", isDirectory: true)
-        }
+        // 先落到扩展自己的临时目录，再分发到所有可访问的 App Group 容器，
+        // 避免主 App 与扩展因选中不同 Group 而互相看不到。
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("wbattery-share-\(batchID.uuidString)", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         } catch {
@@ -106,9 +101,14 @@ final class ShareViewController: UIViewController {
             }
         }
 
-        guard let sharedBatchDirectory else {
-            let urls = entries.map { directory.appendingPathComponent($0.fileName) }
-            await presentExportPicker(urls: urls)
+        if entries.isEmpty {
+            await finish(message: "未能读取所选文件，请改用「文件」App 分享")
+            return
+        }
+
+        let roots = AppGroupConstants.accessibleInboxRootURLs
+        guard !roots.isEmpty else {
+            await presentExportPicker(urls: entries.map { directory.appendingPathComponent($0.fileName) })
             return
         }
 
@@ -118,10 +118,30 @@ final class ShareViewController: UIViewController {
             sourceApp: "shareExtension",
             files: entries
         )
-        try? manifest.write(to: sharedBatchDirectory)
 
-        if entries.isEmpty {
-            await finish(message: "未能读取所选文件，请改用「文件」App 分享")
+        var writtenRoots = 0
+        for root in roots {
+            let batchDirectory = root.appendingPathComponent(batchID.uuidString, isDirectory: true)
+            let filesDirectory = batchDirectory.appendingPathComponent(AppGroupConstants.filesDirectoryName, isDirectory: true)
+            do {
+                try FileManager.default.createDirectory(at: filesDirectory, withIntermediateDirectories: true)
+                for entry in entries {
+                    let source = directory.appendingPathComponent(entry.fileName)
+                    let destination = filesDirectory.appendingPathComponent(entry.fileName)
+                    if FileManager.default.fileExists(atPath: destination.path) {
+                        try? FileManager.default.removeItem(at: destination)
+                    }
+                    try FileManager.default.copyItem(at: source, to: destination)
+                }
+                try manifest.write(to: batchDirectory)
+                writtenRoots += 1
+            } catch {
+                continue
+            }
+        }
+
+        guard writtenRoots > 0 else {
+            await presentExportPicker(urls: entries.map { directory.appendingPathComponent($0.fileName) })
             return
         }
 

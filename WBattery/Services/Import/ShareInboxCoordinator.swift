@@ -17,41 +17,46 @@ final class ShareInboxCoordinator {
     var hasPending: Bool { !batches.isEmpty }
 
     func refresh() {
-        guard let root = AppGroupConstants.inboxRootURL() else {
-            batches = []
-            return
-        }
         let fileManager = FileManager.default
-        guard let contents = try? fileManager.contentsOfDirectory(
-            at: root,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ) else {
+        let roots = AppGroupConstants.accessibleInboxRootURLs
+        guard !roots.isEmpty else {
             batches = []
             return
         }
 
         var discovered: [InboxBatch] = []
-        for directory in contents {
-            guard directory.lastPathComponent != AppGroupConstants.pendingCompanionsDirectoryName else { continue }
-            var isDirectory: ObjCBool = false
-            guard fileManager.fileExists(atPath: directory.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-                continue
-            }
-            guard let manifest = try? ShareInboxManifest.read(from: directory) else { continue }
-            let filesDirectory = directory.appendingPathComponent(AppGroupConstants.filesDirectoryName, isDirectory: true)
-            let fileURLs = (try? fileManager.contentsOfDirectory(
-                at: filesDirectory,
-                includingPropertiesForKeys: nil,
+        var seenBatchIDs = Set<UUID>()
+
+        for root in roots {
+            guard let contents = try? fileManager.contentsOfDirectory(
+                at: root,
+                includingPropertiesForKeys: [.isDirectoryKey],
                 options: [.skipsHiddenFiles]
-            )) ?? []
-            discovered.append(
-                InboxBatch(
-                    manifest: manifest,
-                    directory: directory,
-                    fileURLs: fileURLs.filter { !$0.hasDirectoryPath }
+            ) else { continue }
+
+            for directory in contents {
+                guard directory.lastPathComponent != AppGroupConstants.pendingCompanionsDirectoryName else { continue }
+                var isDirectory: ObjCBool = false
+                guard fileManager.fileExists(atPath: directory.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+                    continue
+                }
+                guard let manifest = try? ShareInboxManifest.read(from: directory) else { continue }
+                guard seenBatchIDs.insert(manifest.batchID).inserted else { continue }
+
+                let filesDirectory = directory.appendingPathComponent(AppGroupConstants.filesDirectoryName, isDirectory: true)
+                let fileURLs = (try? fileManager.contentsOfDirectory(
+                    at: filesDirectory,
+                    includingPropertiesForKeys: nil,
+                    options: [.skipsHiddenFiles]
+                )) ?? []
+                discovered.append(
+                    InboxBatch(
+                        manifest: manifest,
+                        directory: directory,
+                        fileURLs: fileURLs.filter { !$0.hasDirectoryPath }
+                    )
                 )
-            )
+            }
         }
         batches = discovered.sorted { $0.manifest.createdAt > $1.manifest.createdAt }
     }
@@ -61,8 +66,12 @@ final class ShareInboxCoordinator {
     }
 
     func cleanup(batchID: UUID) {
-        guard let directory = AppGroupConstants.batchDirectoryURL(batchID: batchID) else { return }
-        try? FileManager.default.removeItem(at: directory)
+        for container in AppGroupConstants.accessibleContainerURLs {
+            let directory = container
+                .appendingPathComponent(AppGroupConstants.sharedInboxDirectoryName, isDirectory: true)
+                .appendingPathComponent(batchID.uuidString, isDirectory: true)
+            try? FileManager.default.removeItem(at: directory)
+        }
         batches.removeAll { $0.manifest.batchID == batchID }
     }
 }
