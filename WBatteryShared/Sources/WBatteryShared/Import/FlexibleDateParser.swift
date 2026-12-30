@@ -70,11 +70,29 @@ public enum FlexibleDateParser {
             formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.dateFormat = format
             if let date = formatter.date(from: trimmed) {
-                let zone = formatter.timeZone ?? TimeZone.current
+                // 必须采用字符串内的 +0800 偏移，而不是解析器默认时区，
+                // 否则在 UTC 环境下会把文件名日期换算错。
+                let zone = offsetTimeZone(from: trimmed) ?? TimeZone.current
                 return (date, zone)
             }
         }
         return nil
+    }
+
+    /// 解析形如 "+0800" / "-0700" 的 UTC 偏移。
+    public static func offsetTimeZone(from raw: String) -> TimeZone? {
+        let pattern = #"([+-])(\d{2})(\d{2})\s*$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
+        let range = NSRange(raw.startIndex..<raw.endIndex, in: raw)
+        guard let match = regex.firstMatch(in: raw, range: range), match.numberOfRanges == 4,
+              let signRange = Range(match.range(at: 1), in: raw),
+              let hourRange = Range(match.range(at: 2), in: raw),
+              let minuteRange = Range(match.range(at: 3), in: raw),
+              let hours = Int(raw[hourRange]), let minutes = Int(raw[minuteRange]) else {
+            return nil
+        }
+        let sign = raw[signRange] == "-" ? -1 : 1
+        return TimeZone(secondsFromGMT: sign * (hours * 3600 + minutes * 60))
     }
 
     public static func date(fromDisplayFormat raw: String) -> Date? {
