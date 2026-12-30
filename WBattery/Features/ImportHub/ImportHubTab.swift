@@ -14,9 +14,7 @@ struct ImportHubTab: View {
     @Query(sort: \FileColorTag.fileName) private var fileColors: [FileColorTag]
     @Query private var baselines: [ManualResetBaseline]
 
-    @State private var isImporterPresented = false
-    @State private var showCompatiblePicker = false
-    @State private var showBatchSheet = false
+    @State private var isPicking = false
     @State private var showShareGuide = false
     @State private var editingDevice: DeviceKind?
     @State private var designCapacityDraft = ""
@@ -33,7 +31,7 @@ struct ImportHubTab: View {
             ScrollView {
                 VStack(spacing: 14) {
                     quickActions
-                    if engine.stage == .ready, !showBatchSheet, !engine.pendingFiles.isEmpty { pendingPreviewCard }
+                    BatchImportInlineView()
                     if AppGroupConstants.containerURL() == nil { appGroupWarningCard }
                     if inbox.hasPending { inboxCard }
                     batchHistoryCard
@@ -48,42 +46,6 @@ struct ImportHubTab: View {
             .background(PulsePalette.pageBackground)
             .navigationTitle("导入与档案")
             .navigationBarTitleDisplayMode(.large)
-        }
-        .fileImporter(
-            isPresented: $isImporterPresented,
-            allowedContentTypes: [.wbatterySQLite, .wbatteryIPSSynced, .database, .plainText, .json, .data],
-            allowsMultipleSelection: true
-        ) { result in
-            switch result {
-            case .success(let urls):
-                Task {
-                    await engine.stage(urls: urls, entryPoint: .filePicker, context: context)
-                    if engine.pendingFiles.isEmpty {
-                        appState.showToast(engine.errorMessage ?? "没有解析到可导入文件")
-                    }
-                    try? await Task.sleep(for: .milliseconds(450))
-                    showBatchSheet = true
-                }
-            case .failure(let error):
-                appState.showToast("选择文件失败：\(error.localizedDescription)")
-            }
-        }
-        .sheet(isPresented: $showBatchSheet) {
-            BatchImportFlowSheet()
-        }
-        .sheet(isPresented: $showCompatiblePicker) {
-            CompatibleDocumentPicker { urls in
-                showCompatiblePicker = false
-                guard !urls.isEmpty else { return }
-                Task {
-                    await engine.stage(urls: urls, entryPoint: .filePicker, context: context)
-                    if engine.pendingFiles.isEmpty {
-                        appState.showToast(engine.errorMessage ?? "没有解析到可导入文件")
-                    }
-                    try? await Task.sleep(for: .milliseconds(500))
-                    showBatchSheet = true
-                }
-            }
         }
         .sheet(isPresented: $showShareGuide) {
             ShareGuideSheet()
@@ -119,8 +81,6 @@ struct ImportHubTab: View {
             }
             await engine.stage(urls: batch.fileURLs, entryPoint: .shareExtension, context: context)
             consumeInboxBatch(batchID)
-            try? await Task.sleep(for: .milliseconds(400))
-            showBatchSheet = true
             appState.pendingInboxBatch = nil
         }
         .task(id: appState.pendingFileURLs) {
@@ -131,33 +91,6 @@ struct ImportHubTab: View {
             if engine.pendingFiles.isEmpty {
                 appState.showToast(engine.errorMessage ?? "没有解析到可导入文件")
             }
-            try? await Task.sleep(for: .milliseconds(400))
-            showBatchSheet = true
-        }
-    }
-
-    // MARK: - 待确认预览
-
-    /// 解析完成后常驻入口：即使确认弹窗因系统呈现时序未能弹出，也能从这里继续。
-    private var pendingPreviewCard: some View {
-        PulseCard("待确认导入", subtitle: "预览已就绪，尚未写入数据库", accent: PulsePalette.emerald) {
-            Text("(engine.pendingFiles.count) 个文件已解析，已勾选 (engine.selectedRecordCount) 条记录。")
-                .font(.caption)
-                .foregroundStyle(PulsePalette.primaryText)
-            if engine.autoOverwriteApplied {
-                Text("所选文件与既有导入重复，已自动开启覆盖；确认后按「设备 + 日期」刷新旧记录，不会重复累加。")
-                    .font(.caption2)
-                    .foregroundStyle(PulsePalette.amber)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Button {
-                showBatchSheet = true
-            } label: {
-                Label("继续确认导入", systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.glassProminent)
         }
     }
 
@@ -174,18 +107,19 @@ struct ImportHubTab: View {
             GlassEffectContainer(spacing: 12) {
                 VStack(spacing: 10) {
                     Button {
-                        isImporterPresented = true
+                        presentImportPicker()
                     } label: {
                         Label("选择文件导入", systemImage: "doc.badge.plus")
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.glassProminent)
 
                     HStack(spacing: 10) {
                         Button {
-                            isImporterPresented = true
+                            presentImportPicker()
                         } label: {
                             Label("迁移旧库", systemImage: "arrow.triangle.2.circlepath")
                                 .font(.caption.weight(.semibold))
@@ -208,9 +142,9 @@ struct ImportHubTab: View {
             }
 
             Button {
-                showCompatiblePicker = true
+                presentImportPicker()
             } label: {
-                Label("兼容模式导入（复制文件）", systemImage: "doc.on.doc")
+                Label("选择文件（复制到沙盒）", systemImage: "doc.on.doc")
                     .font(.caption.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -221,9 +155,26 @@ struct ImportHubTab: View {
                 .font(.caption2)
                 .foregroundStyle(PulsePalette.secondaryText)
 
-            Text("若普通导入选完文件没有反应，请改用「兼容模式导入」：系统会把文件复制进 App 沙盒，绕过文件权限限制。")
+            Text("文件会由系统先复制进 App 沙盒再解析，不依赖文件提供方权限；解析结果直接显示在本页。")
                 .font(.caption2)
                 .foregroundStyle(PulsePalette.tertiaryText)
+        }
+    }
+
+    /// 直接用 UIKit 呈现系统文件选择器；选完后原地解析，不再弹出任何 sheet。
+    private func presentImportPicker() {
+        guard !isPicking else { return }
+        isPicking = true
+        DocumentPickerPresenter.shared.present { urls in
+            isPicking = false
+            let files = urls.filter { !$0.hasDirectoryPath }
+            guard !files.isEmpty else { return }
+            Task { @MainActor in
+                await engine.stage(urls: files, entryPoint: .filePicker, context: context)
+                if engine.pendingFiles.isEmpty {
+                    appState.showToast(engine.errorMessage ?? "没有解析到可导入文件")
+                }
+            }
         }
     }
 
@@ -241,6 +192,7 @@ struct ImportHubTab: View {
                 diagnosticRow("数据量", "\(records.count) 条记录 · \(batches.count) 个批次")
                 diagnosticRow("收件箱", inbox.hasPending ? "\(inbox.batches.count) 个待处理批次" : "空")
                 diagnosticRow("待确认预览", engine.pendingFiles.isEmpty ? "无" : "\(engine.pendingFiles.count) 个文件")
+                diagnosticRow("导入阶段", importStageText)
                 diagnosticRow("上次导入", lastBatchSummary)
             }
             ShareLink(
@@ -249,7 +201,9 @@ struct ImportHubTab: View {
                     batchCount: batches.count,
                     pendingFileCount: engine.pendingFiles.count,
                     inboxBatchCount: inbox.batches.count,
-                    lastBatchSummary: lastBatchSummary
+                    lastBatchSummary: lastBatchSummary,
+                    importStage: importStageText,
+                    importError: engine.errorMessage
                 )
             ) {
                 Label("导出诊断文本", systemImage: "square.and.arrow.up")
@@ -264,6 +218,16 @@ struct ImportHubTab: View {
     private var lastBatchSummary: String {
         guard let latest = batches.first else { return "无" }
         return "成功 \(latest.importedCount) · 重复 \(latest.skippedDuplicateCount) · 失败 \(latest.failedCount)"
+    }
+
+    private var importStageText: String {
+        switch engine.stage {
+        case .idle: return "空闲"
+        case .parsing: return "解析中"
+        case .ready: return "待确认"
+        case .committing: return "写入中"
+        case .finished: return "已完成"
+        }
     }
 
     private func diagnosticRow(_ label: String, _ value: String) -> some View {
@@ -317,8 +281,6 @@ struct ImportHubTab: View {
                             let batchID = batch.manifest.batchID
                             await engine.stage(urls: batch.fileURLs, entryPoint: .shareExtension, context: context)
                             consumeInboxBatch(batchID)
-                            try? await Task.sleep(for: .milliseconds(400))
-                            showBatchSheet = true
                         }
                     }
                     .buttonStyle(.glass)

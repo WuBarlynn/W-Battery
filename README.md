@@ -145,6 +145,7 @@ xcodebuild -project WBattery.xcodeproj -scheme WBattery \
 4. **外部打开**：在「文件」App 中对 `.sqlite` / `.ips` 选择「用 W Battery 打开」，同样不依赖 App Group。
 5. **企业签名自检**：确认主 App 与 `WBatteryShareExtension.appex` 均使用含 App Group 的描述文件重新签名；否则只有系统分享不可用，App 内导入仍应正常。
 6. **分享收件箱**：1.0.6 起，冷启动经分享链接进入时会先刷新收件箱再查找批次；批次解析进暂存区后立即清理，不会每次启动重复弹出同一批次。
+7. **1.0.7 入口重构**：导入预览改为页面内联，文件选择器由 UIKit 直接呈现，不再依赖 SwiftUI 的 fileImporter 与 sheet；分享扩展在 iOS 26/27 上改用响应链打开主 App。若系统分享仍无反应，通常是重签工具没有给 .appex 设置 CS_EXECSEG_MAIN_BINARY，此时请改用「文件」App 的「用 W Battery 打开」或 App 内「选择文件导入」。
 
 ## 数据与隐私
 

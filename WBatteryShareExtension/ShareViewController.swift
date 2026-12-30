@@ -153,16 +153,10 @@ final class ShareViewController: UIViewController {
         }
 
         if let url = AppGroupConstants.importURL(batchID: batchID) {
-            extensionContext?.open(url) { [weak self] success in
-                Task { @MainActor in
-                    guard let self else { return }
-                    if !success {
-                        self.detailLabel.text = "已存入收件箱，下次打开 W Battery 将自动弹出确认"
-                    }
-                    try? await Task.sleep(for: .seconds(1.2))
-                    self.extensionContext?.completeRequest(returningItems: nil)
-                }
-            }
+            openContainingApp(url)
+            detailLabel.text = "已存入收件箱，正在打开 W Battery"
+            try? await Task.sleep(for: .seconds(1.2))
+            extensionContext?.completeRequest(returningItems: nil)
         } else {
             await finish(message: "已存入收件箱，请打开 W Battery 完成导入")
         }
@@ -187,7 +181,21 @@ final class ShareViewController: UIViewController {
 
     @objc private func openApp() {
         guard let url = AppGroupConstants.importURL(batchID: batchID) else { return }
-        extensionContext?.open(url) { _ in }
+        openContainingApp(url)
+    }
+
+    /// iOS 26/27 上 extensionContext.open 在分享扩展里会被拒绝（返回 false），
+    /// 改为沿响应链拿到 UIApplication 直接 open，才能把用户带回主 App。
+    private func openContainingApp(_ url: URL) {
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let application = current as? UIApplication {
+                application.open(url, options: [:], completionHandler: nil)
+                return
+            }
+            responder = current.next
+        }
+        extensionContext?.open(url, completionHandler: nil)
     }
 
     private func copy(provider: NSItemProvider, into directory: URL) async -> ShareInboxFileEntry? {

@@ -3,94 +3,39 @@ import Charts
 import SwiftData
 import WBatteryShared
 
-struct BatchImportFlowSheet: View {
+/// 导入流程内联视图：完全不依赖 sheet。
+/// SwiftUI 在同一视图上挂多个 sheet 时，只要有一个绑定卡在 true，
+/// 后续弹窗会静默失败且绑定不复位，用户看到的就是「点按钮没反应」。
+struct BatchImportInlineView: View {
     @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
     @Environment(BatchImportEngine.self) private var engine
     @Environment(AppState.self) private var appState
 
-    @State private var finishedBatchID: UUID?
-
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 14) {
-                    switch engine.stage {
-                    case .idle:
-                        idleCard
-                    case .parsing:
-                        parsingCard
-                    case .ready:
-                        summaryCard
-                        if let message = engine.errorMessage {
-                            Text(message)
-                                .font(.caption)
-                                .foregroundStyle(PulsePalette.coral)
-                        }
-                        fileListCard
-                        if engine.selectedFiles.isEmpty {
-                            emptySelectionCard
-                        } else {
-                            confirmImportButton
-                        }
-                    case .committing:
-                        PulseCard("正在写入", subtitle: "单个 SwiftData 事务提交", accent: PulsePalette.cyan) {
-                            HStack(spacing: 10) {
-                                ProgressView()
-                                Text("正在写入记录与批次审计…")
-                                    .font(.caption)
-                                    .foregroundStyle(PulsePalette.secondaryText)
-                            }
-                        }
-                    case .finished:
-                        resultCard
-                    }
-                }
-                .padding(16)
-            }
-            .background(PulsePalette.pageBackground)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("关闭") {
-                        if engine.stage == .parsing || engine.stage == .committing { return }
-                        dismiss()
-                    }
-                    .buttonStyle(.glass)
-                    .controlSize(.small)
-                    .disabled(engine.stage == .parsing || engine.stage == .committing)
-                }
-            }
-            .safeAreaInset(edge: .bottom) { bottomBar }
-        }
-        .interactiveDismissDisabled(engine.stage == .parsing || engine.stage == .committing)
-        .presentationDetents([.large])
-        .onDisappear {
-            if engine.stage == .finished { engine.reset() }
-        }
-    }
-
-    /// 解析尚未开始或失败时的兜底，避免一直转圈。
-    private var idleCard: some View {
-        PulseCard("没有待处理文件", subtitle: "解析未开始", accent: PulsePalette.amber) {
-            Text(engine.errorMessage ?? "没有收到可解析的文件。请关闭后重新选择文件或重新分享。")
-                .font(.caption)
-                .foregroundStyle(PulsePalette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            Button("关闭") { dismiss() }
-                .buttonStyle(.glass)
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    private var title: String {
         switch engine.stage {
-        case .parsing: return "正在解析"
-        case .ready: return "确认导入"
-        case .committing: return "正在写入"
-        case .finished: return "导入完成"
-        case .idle: return "导入"
+        case .idle:
+            EmptyView()
+        case .parsing:
+            parsingCard
+        case .ready:
+            VStack(spacing: 14) {
+                summaryCard
+                if let message = engine.errorMessage {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(PulsePalette.coral)
+                }
+                fileListCard
+                if engine.selectedFiles.isEmpty {
+                    emptySelectionCard
+                } else {
+                    confirmImportButton
+                }
+            }
+        case .committing:
+            committingCard
+        case .finished:
+            resultCard
         }
     }
 
@@ -133,7 +78,7 @@ struct BatchImportFlowSheet: View {
                         Text("覆盖重复记录")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(PulsePalette.primaryText)
-                        Text("开启后按「设备 + 文件名」覆盖旧记录，而不是跳过重复文件")
+                        Text("开启后按「设备 + 日期」刷新旧记录，而不是跳过重复文件")
                             .font(.caption2)
                             .foregroundStyle(PulsePalette.secondaryText)
                     }
@@ -236,19 +181,20 @@ struct BatchImportFlowSheet: View {
         }
     }
 
-    /// 内容区内的主确认按钮：即使底部快捷条在小屏或手势区域不可达，也始终可点。
+    /// 主确认按钮直接内联在页面里，不经过任何弹窗。
     private var confirmImportButton: some View {
         Button(action: commitImport) {
             Label("确认导入（\(engine.selectedRecordCount) 条记录）", systemImage: "checkmark.circle.fill")
                 .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.glassProminent)
         .accessibilityHint("将预览中勾选的记录写入本地数据库")
     }
 
     private var emptySelectionCard: some View {
-        PulseCard("没有可写入的新记录", subtitle: "按钮不可用时会在这里说明原因", accent: PulsePalette.amber) {
+        PulseCard("没有可写入的新记录", subtitle: "这里会说明不能确认的原因", accent: PulsePalette.amber) {
             if engine.selectableFileCount > 0 {
                 Text("已勾选 0 个文件。请在上方逐文件明细中点击左侧圆形按钮，至少勾选一个待导入文件。")
                     .font(.caption)
@@ -258,12 +204,8 @@ struct BatchImportFlowSheet: View {
             Text("重复 \(engine.duplicateFileCount) 个 · 无电池数据 \(engine.noDataFileCount) 个 · 失败 \(engine.failedFileCount) 个")
                 .font(.caption)
                 .foregroundStyle(PulsePalette.primaryText)
-            Text("重复文件已按 MD5 / SHA-256 自动跳过，不会产生脏数据。若这份数据库确实需要重新覆盖，请先删除对应记录或换一个文件名后再导入。")
-                .font(.caption2)
-                .foregroundStyle(PulsePalette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
             if engine.failedFileCount > 0 {
-                Text("失败文件请在下方逐文件明细中查看原因；常见原因是文件损坏、只选到了 -wal/-shm，或不是 SQLite 数据库。")
+                Text("失败文件请在逐文件明细中查看原因；常见原因是文件损坏、只选到了 -wal/-shm，或不是 SQLite 数据库。")
                     .font(.caption2)
                     .foregroundStyle(PulsePalette.tertiaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -278,24 +220,25 @@ struct BatchImportFlowSheet: View {
                 }
                 .buttonStyle(.glassProminent)
             }
+            Button {
+                engine.reset()
+            } label: {
+                Label("清空本次预览", systemImage: "xmark.circle")
+                    .font(.caption.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+            }
+            .buttonStyle(.glass)
         }
     }
 
-    private func commitImport() {
-        finishedBatchID = engine.commit(context: context)
-        if let finishedBatchID {
-            appState.showToast("已写入批次 \(finishedBatchID.uuidString.prefix(8))")
-        }
-    }
-
-    private func statusColor(_ status: ImportedFileStatus) -> Color {
-        switch status {
-        case .parsedReady: return PulsePalette.emerald
-        case .imported: return PulsePalette.emerald
-        case .skippedDuplicate: return PulsePalette.amber
-        case .skippedNoBatteryData: return PulsePalette.secondaryText
-        case .failed: return PulsePalette.coral
-        case .pending: return PulsePalette.tertiaryText
+    private var committingCard: some View {
+        PulseCard("正在写入", subtitle: "单个 SwiftData 事务提交", accent: PulsePalette.cyan) {
+            HStack(spacing: 10) {
+                ProgressView()
+                Text("正在写入记录与批次审计…")
+                    .font(.caption)
+                    .foregroundStyle(PulsePalette.secondaryText)
+            }
         }
     }
 
@@ -309,52 +252,35 @@ struct BatchImportFlowSheet: View {
             Text("导入完成后已自动重算低温异常标记与 30 日稳健稳定分。")
                 .font(.caption2)
                 .foregroundStyle(PulsePalette.secondaryText)
+            Button {
+                engine.reset()
+            } label: {
+                Label("完成", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.glassProminent)
         }
     }
 
-    @ViewBuilder
-    private var bottomBar: some View {
-        GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 10) {
-                switch engine.stage {
-                case .parsing, .committing:
-                    Button("取消") {
-                        engine.reset()
-                        dismiss()
-                    }
-                    .buttonStyle(.glass)
-                    .frame(maxWidth: .infinity)
-                case .ready:
-                    Button("取消") {
-                        engine.reset()
-                        dismiss()
-                    }
-                    .buttonStyle(.glass)
-                    .frame(maxWidth: .infinity)
-
-                    Button(action: commitImport) {
-                        Text("确认导入（\(engine.selectedRecordCount) 条）")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.glass)
-                    .disabled(engine.selectedFiles.isEmpty)
-                    .frame(maxWidth: .infinity)
-                case .finished:
-                    Button("完成") {
-                        dismiss()
-                    }
-                    .buttonStyle(.glassProminent)
-                    .frame(maxWidth: .infinity)
-                case .idle:
-                    Button("关闭") { dismiss() }
-                        .buttonStyle(.glass)
-                        .frame(maxWidth: .infinity)
-                }
+    private func commitImport() {
+        guard let batchID = engine.commit(context: context) else {
+            if let message = engine.errorMessage {
+                appState.showToast(message)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            return
         }
-        .background(.ultraThinMaterial)
+        appState.showToast("已写入批次 \(batchID.uuidString.prefix(8))")
+    }
+
+    private func statusColor(_ status: ImportedFileStatus) -> Color {
+        switch status {
+        case .parsedReady: return PulsePalette.emerald
+        case .imported: return PulsePalette.emerald
+        case .skippedDuplicate: return PulsePalette.amber
+        case .skippedNoBatteryData: return PulsePalette.secondaryText
+        case .failed: return PulsePalette.coral
+        case .pending: return PulsePalette.tertiaryText
+        }
     }
 }

@@ -38,7 +38,9 @@ enum PulseDiagnostics {
         batchCount: Int,
         pendingFileCount: Int,
         inboxBatchCount: Int = 0,
-        lastBatchSummary: String = "无"
+        lastBatchSummary: String = "无",
+        importStage: String = "空闲",
+        importError: String? = nil
     ) -> String {
         """
         W Battery 诊断报告
@@ -57,6 +59,8 @@ enum PulseDiagnostics {
         当前待处理文件: \(pendingFileCount)
         收件箱待处理批次: \(inboxBatchCount)
         上次导入结果: \(lastBatchSummary)
+        导入阶段: \(importStage)
+        最近导入错误: \(importError ?? "无")
         """
     }
 }

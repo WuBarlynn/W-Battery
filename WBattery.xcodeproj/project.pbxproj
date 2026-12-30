@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		097233C3E52117D224B31619 /* WBatteryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8012728AA75FCEB507C769E /* WBatteryApp.swift */; };
 		0FD2CD71F62C04D4B169F705 /* DemoDataSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */; };
-		143F0058072F60D13CF9F237 /* BatchImportFlowSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5219BF80E24310A5FCFE35F1 /* BatchImportFlowSheet.swift */; };
 		19638011D488DB91AFDB5DDD /* OverviewTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BDB46C56030F8F72F6D19F3 /* OverviewTab.swift */; };
 		2DACBBB9258ED9B18732605B /* ShareInboxCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910D2CDC8B0039609FD82AAD /* ShareInboxCoordinator.swift */; };
 		30664F5B89BFABE7A9007E3F /* AppImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96E188531DEC94AFF6A4E42F /* AppImportTests.swift */; };
@@ -20,8 +19,8 @@
 		54FEF37A9C4E078A270E86A0 /* HangTraceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C175D711F3C95A50F9FDE66 /* HangTraceModels.swift */; };
 		6644E0D8AE372F17906AE18A /* ModelWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92C35CB90B5D94BDE8E4DA0 /* ModelWriter.swift */; };
 		665083B1DAE48E56F39DE4CC /* ImportHubTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AF00FB712836CCE76CC3470 /* ImportHubTab.swift */; };
+		6A05DD0781B2BA08E1B951B9 /* BatchImportInlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C5FC3C30293A456025C7B4 /* BatchImportInlineView.swift */; };
 		7D52CE38764EAB9E7F7BF294 /* PulseColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC9DC0BA2025FF74D6BCC5 /* PulseColors.swift */; };
-		8481F7F963D8102C47323D4C /* CompatibleDocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2235DB9274089AC832F6EC9B /* CompatibleDocumentPicker.swift */; };
 		876B1AD3E8E3AA5F1DF51F99 /* PulseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D914551358B09ABDC0CBEB8F /* PulseCard.swift */; };
 		8D1C6A2259AC88FDE9133BE8 /* BatteryRecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BB541807A65196A9DC3E30E /* BatteryRecordDetailView.swift */; };
 		8E1E44F9C0E44D0DB6850291 /* ImportAuditModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64F8E2C2580E8C4E6258E284 /* ImportAuditModels.swift */; };
@@ -38,6 +37,7 @@
 		BDDEA36B19B2E6646E827F1A /* PulseDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6165D2787CC420852DC96571 /* PulseDiagnostics.swift */; };
 		C0EF317AB574DCE3B87FBAAB /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33AC57851412C1DECB7714A4 /* ShareViewController.swift */; };
 		C79AC54AB94E11E73A5D03A0 /* DataGapDiagnosticsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76A7D46B3CEC598395EA56E /* DataGapDiagnosticsSheet.swift */; };
+		CDFDF40EC5C009A8AA3AAC8B /* DocumentPickerPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1064CC90F481F3E903833C8 /* DocumentPickerPresenter.swift */; };
 		D1CCA30E872911D03897F488 /* WBatteryShared in Frameworks */ = {isa = PBXBuildFile; productRef = 2D4ACD69BFF74A0EE7D4863F /* WBatteryShared */; };
 		E4FA89F08768C7D9F2AAFA2A /* ThermalAnomalySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09723BC11A526381FF7DB66 /* ThermalAnomalySheet.swift */; };
 		E868CE665F9B95592B43E90C /* EnduranceTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D3935EE4504853EC973483A /* EnduranceTab.swift */; };
@@ -86,12 +86,10 @@
 		1BB541807A65196A9DC3E30E /* BatteryRecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryRecordDetailView.swift; sourceTree = "<group>"; };
 		1D3935EE4504853EC973483A /* EnduranceTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnduranceTab.swift; sourceTree = "<group>"; };
 		2014977D94C1F08ACF498889 /* SupportingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportingModels.swift; sourceTree = "<group>"; };
-		2235DB9274089AC832F6EC9B /* CompatibleDocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleDocumentPicker.swift; sourceTree = "<group>"; };
 		24A5B6916594E095B4C96CE3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		33AC57851412C1DECB7714A4 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		3F524AEC4EA853D1C7B35D31 /* HangTraceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangTraceView.swift; sourceTree = "<group>"; };
 		45DC9DC0BA2025FF74D6BCC5 /* PulseColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseColors.swift; sourceTree = "<group>"; };
-		5219BF80E24310A5FCFE35F1 /* BatchImportFlowSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchImportFlowSheet.swift; sourceTree = "<group>"; };
 		5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataSeeder.swift; sourceTree = "<group>"; };
 		5A891FC0496C8BA3E8FAEC90 /* WBattery.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WBattery.entitlements; sourceTree = "<group>"; };
 		5C175D711F3C95A50F9FDE66 /* HangTraceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangTraceModels.swift; sourceTree = "<group>"; };
@@ -107,6 +105,7 @@
 		910D2CDC8B0039609FD82AAD /* ShareInboxCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInboxCoordinator.swift; sourceTree = "<group>"; };
 		96E188531DEC94AFF6A4E42F /* AppImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppImportTests.swift; sourceTree = "<group>"; };
 		99FC95664B2D8E36319BBB81 /* WBatteryShared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WBatteryShared; path = WBatteryShared; sourceTree = SOURCE_ROOT; };
+		A1064CC90F481F3E903833C8 /* DocumentPickerPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPickerPresenter.swift; sourceTree = "<group>"; };
 		A28158228E917EF9862D59B0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A76A7D46B3CEC598395EA56E /* DataGapDiagnosticsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataGapDiagnosticsSheet.swift; sourceTree = "<group>"; };
 		A92C35CB90B5D94BDE8E4DA0 /* ModelWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelWriter.swift; sourceTree = "<group>"; };
@@ -117,6 +116,7 @@
 		DD1B5DDA71F7787BF019999C /* EnduranceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnduranceModels.swift; sourceTree = "<group>"; };
 		E09723BC11A526381FF7DB66 /* ThermalAnomalySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalAnomalySheet.swift; sourceTree = "<group>"; };
 		E31A4E5C743DEA2D75A2F05C /* ImportBatchDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportBatchDetailView.swift; sourceTree = "<group>"; };
+		E7C5FC3C30293A456025C7B4 /* BatchImportInlineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchImportInlineView.swift; sourceTree = "<group>"; };
 		F21D4606660AD1903921D762 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		F2428E704597927270A92B6B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F5BE4E9709F2E361583C286A /* PulseGlassComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseGlassComponents.swift; sourceTree = "<group>"; };
@@ -235,8 +235,8 @@
 			isa = PBXGroup;
 			children = (
 				F21D4606660AD1903921D762 /* AppState.swift */,
-				2235DB9274089AC832F6EC9B /* CompatibleDocumentPicker.swift */,
 				5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */,
+				A1064CC90F481F3E903833C8 /* DocumentPickerPresenter.swift */,
 				6165D2787CC420852DC96571 /* PulseDiagnostics.swift */,
 			);
 			path = Support;
@@ -294,7 +294,7 @@
 			isa = PBXGroup;
 			children = (
 				B360D6966728266FE92FF9F7 /* BackupExporter.swift */,
-				5219BF80E24310A5FCFE35F1 /* BatchImportFlowSheet.swift */,
+				E7C5FC3C30293A456025C7B4 /* BatchImportInlineView.swift */,
 				E31A4E5C743DEA2D75A2F05C /* ImportBatchDetailView.swift */,
 				7AF00FB712836CCE76CC3470 /* ImportHubTab.swift */,
 			);
@@ -481,14 +481,14 @@
 				375163CC70E348DC2747AEE0 /* AppState.swift in Sources */,
 				F0BF605DAECD4B491CDCF411 /* BackupExporter.swift in Sources */,
 				9009803C62BDEC3622B3C2C5 /* BatchImportEngine.swift in Sources */,
-				143F0058072F60D13CF9F237 /* BatchImportFlowSheet.swift in Sources */,
+				6A05DD0781B2BA08E1B951B9 /* BatchImportInlineView.swift in Sources */,
 				504C73BCAA660CB8DE6BF531 /* BatteryRecord.swift in Sources */,
 				8D1C6A2259AC88FDE9133BE8 /* BatteryRecordDetailView.swift in Sources */,
 				BDB0B08C5DE18F8D5D98F274 /* ChargePowerView.swift in Sources */,
-				8481F7F963D8102C47323D4C /* CompatibleDocumentPicker.swift in Sources */,
 				C79AC54AB94E11E73A5D03A0 /* DataGapDiagnosticsSheet.swift in Sources */,
 				0FD2CD71F62C04D4B169F705 /* DemoDataSeeder.swift in Sources */,
 				B06B5E93BCF6335645017EB8 /* DeviceDataset.swift in Sources */,
+				CDFDF40EC5C009A8AA3AAC8B /* DocumentPickerPresenter.swift in Sources */,
 				3A9CAA80D765813AB770443E /* EnduranceModels.swift in Sources */,
 				E868CE665F9B95592B43E90C /* EnduranceTab.swift in Sources */,
 				54FEF37A9C4E078A270E86A0 /* HangTraceModels.swift in Sources */,
@@ -608,7 +608,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -623,7 +623,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.6;
+				MARKETING_VERSION = 1.0.7;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -694,7 +694,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -715,7 +715,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.6;
+				MARKETING_VERSION = 1.0.7;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
