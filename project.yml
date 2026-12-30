@@ -115,7 +115,6 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.wubarlynn.wbattery
-        aps-environment: ""
 
   WBatteryShareExtension:
     type: app-extension
