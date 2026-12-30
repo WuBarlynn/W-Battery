@@ -1,0 +1,842 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		097233C3E52117D224B31619 /* WBatteryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8012728AA75FCEB507C769E /* WBatteryApp.swift */; };
+		0FD2CD71F62C04D4B169F705 /* DemoDataSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */; };
+		143F0058072F60D13CF9F237 /* BatchImportFlowSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5219BF80E24310A5FCFE35F1 /* BatchImportFlowSheet.swift */; };
+		19638011D488DB91AFDB5DDD /* OverviewTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BDB46C56030F8F72F6D19F3 /* OverviewTab.swift */; };
+		2DACBBB9258ED9B18732605B /* ShareInboxCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 910D2CDC8B0039609FD82AAD /* ShareInboxCoordinator.swift */; };
+		30664F5B89BFABE7A9007E3F /* AppImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96E188531DEC94AFF6A4E42F /* AppImportTests.swift */; };
+		375163CC70E348DC2747AEE0 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F21D4606660AD1903921D762 /* AppState.swift */; };
+		3A9CAA80D765813AB770443E /* EnduranceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD1B5DDA71F7787BF019999C /* EnduranceModels.swift */; };
+		3AB39DB21DA8AAEBB78D5DF1 /* ImportBatchDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E31A4E5C743DEA2D75A2F05C /* ImportBatchDetailView.swift */; };
+		504C73BCAA660CB8DE6BF531 /* BatteryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD669E7E8435C16AE6B2411 /* BatteryRecord.swift */; };
+		54FEF37A9C4E078A270E86A0 /* HangTraceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C175D711F3C95A50F9FDE66 /* HangTraceModels.swift */; };
+		6644E0D8AE372F17906AE18A /* ModelWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92C35CB90B5D94BDE8E4DA0 /* ModelWriter.swift */; };
+		665083B1DAE48E56F39DE4CC /* ImportHubTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AF00FB712836CCE76CC3470 /* ImportHubTab.swift */; };
+		7D52CE38764EAB9E7F7BF294 /* PulseColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC9DC0BA2025FF74D6BCC5 /* PulseColors.swift */; };
+		876B1AD3E8E3AA5F1DF51F99 /* PulseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D914551358B09ABDC0CBEB8F /* PulseCard.swift */; };
+		8D1C6A2259AC88FDE9133BE8 /* BatteryRecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BB541807A65196A9DC3E30E /* BatteryRecordDetailView.swift */; };
+		8E1E44F9C0E44D0DB6850291 /* ImportAuditModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64F8E2C2580E8C4E6258E284 /* ImportAuditModels.swift */; };
+		9009803C62BDEC3622B3C2C5 /* BatchImportEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B712B12EB26C06898E57C03 /* BatchImportEngine.swift */; };
+		93F8CE222061C3C3A7855841 /* WBatteryShared in Frameworks */ = {isa = PBXBuildFile; productRef = 55B47D908C61F7955C396420 /* WBatteryShared */; };
+		9913C3973B4488AEC3D1B996 /* HangTraceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F524AEC4EA853D1C7B35D31 /* HangTraceView.swift */; };
+		9F6788A2AA2B90405E34886F /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89624478AF13328C5B505157 /* RootTabView.swift */; };
+		A63661A48E53390484BF49A4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F2428E704597927270A92B6B /* Assets.xcassets */; };
+		AF4517824A2AA51F2BF7A851 /* PulseFormatters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CEEB1FFBE1886335E1DD17F /* PulseFormatters.swift */; };
+		B06B5E93BCF6335645017EB8 /* DeviceDataset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F286DC1C47C29FA907F1AB4 /* DeviceDataset.swift */; };
+		B7F8AA02ECED7DD47D51DBF3 /* WBatteryShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1A891EB7FF60AD1CDD7A3FAF /* WBatteryShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B8BA85BA9577FDACC4E37B78 /* SupportingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2014977D94C1F08ACF498889 /* SupportingModels.swift */; };
+		BDB0B08C5DE18F8D5D98F274 /* ChargePowerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5A19EBDF74CE9AA1A765BB /* ChargePowerView.swift */; };
+		C0EF317AB574DCE3B87FBAAB /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33AC57851412C1DECB7714A4 /* ShareViewController.swift */; };
+		C79AC54AB94E11E73A5D03A0 /* DataGapDiagnosticsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76A7D46B3CEC598395EA56E /* DataGapDiagnosticsSheet.swift */; };
+		D1CCA30E872911D03897F488 /* WBatteryShared in Frameworks */ = {isa = PBXBuildFile; productRef = 2D4ACD69BFF74A0EE7D4863F /* WBatteryShared */; };
+		E4FA89F08768C7D9F2AAFA2A /* ThermalAnomalySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09723BC11A526381FF7DB66 /* ThermalAnomalySheet.swift */; };
+		E868CE665F9B95592B43E90C /* EnduranceTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D3935EE4504853EC973483A /* EnduranceTab.swift */; };
+		F0BF605DAECD4B491CDCF411 /* BackupExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B360D6966728266FE92FF9F7 /* BackupExporter.swift */; };
+		F1F4054EE5C614A520E66BA3 /* TrendsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB157A9FF4B4A8EB4CB1279D /* TrendsTab.swift */; };
+		F4A30400F07AF19E3DA49843 /* PulseGlassComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5BE4E9709F2E361583C286A /* PulseGlassComponents.swift */; };
+		F700542536D55021A4061246 /* WBatteryShared in Frameworks */ = {isa = PBXBuildFile; productRef = 48655C1BCBAA35D3059633AA /* WBatteryShared */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7628FF745E16F37093E186A2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1E8CA62C9BC265C0745A3771 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B041D9D5F4B2149D21F3637;
+			remoteInfo = WBattery;
+		};
+		7F735A01193F1B784128BEB1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1E8CA62C9BC265C0745A3771 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 130B65ADEF010CAED414990C;
+			remoteInfo = WBatteryShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5CFC1F18DE4C794617CBA8D9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B7F8AA02ECED7DD47D51DBF3 /* WBatteryShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0DDA138C770792AA5A7B6CB3 /* WBatteryTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WBatteryTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		16C973F6354BA6422B76CB12 /* WBattery.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WBattery.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1A891EB7FF60AD1CDD7A3FAF /* WBatteryShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WBatteryShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B712B12EB26C06898E57C03 /* BatchImportEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchImportEngine.swift; sourceTree = "<group>"; };
+		1BB541807A65196A9DC3E30E /* BatteryRecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryRecordDetailView.swift; sourceTree = "<group>"; };
+		1D3935EE4504853EC973483A /* EnduranceTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnduranceTab.swift; sourceTree = "<group>"; };
+		2014977D94C1F08ACF498889 /* SupportingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportingModels.swift; sourceTree = "<group>"; };
+		24A5B6916594E095B4C96CE3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		33AC57851412C1DECB7714A4 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		3F524AEC4EA853D1C7B35D31 /* HangTraceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangTraceView.swift; sourceTree = "<group>"; };
+		45DC9DC0BA2025FF74D6BCC5 /* PulseColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseColors.swift; sourceTree = "<group>"; };
+		5219BF80E24310A5FCFE35F1 /* BatchImportFlowSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchImportFlowSheet.swift; sourceTree = "<group>"; };
+		5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataSeeder.swift; sourceTree = "<group>"; };
+		5A891FC0496C8BA3E8FAEC90 /* WBattery.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WBattery.entitlements; sourceTree = "<group>"; };
+		5C175D711F3C95A50F9FDE66 /* HangTraceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangTraceModels.swift; sourceTree = "<group>"; };
+		64F8E2C2580E8C4E6258E284 /* ImportAuditModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportAuditModels.swift; sourceTree = "<group>"; };
+		7AF00FB712836CCE76CC3470 /* ImportHubTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportHubTab.swift; sourceTree = "<group>"; };
+		7CD58F4B0C6F9AD4C795F031 /* WBatteryShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WBatteryShareExtension.entitlements; sourceTree = "<group>"; };
+		7CEEB1FFBE1886335E1DD17F /* PulseFormatters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseFormatters.swift; sourceTree = "<group>"; };
+		7E5A19EBDF74CE9AA1A765BB /* ChargePowerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargePowerView.swift; sourceTree = "<group>"; };
+		89624478AF13328C5B505157 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		8BDB46C56030F8F72F6D19F3 /* OverviewTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewTab.swift; sourceTree = "<group>"; };
+		8F286DC1C47C29FA907F1AB4 /* DeviceDataset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceDataset.swift; sourceTree = "<group>"; };
+		910D2CDC8B0039609FD82AAD /* ShareInboxCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInboxCoordinator.swift; sourceTree = "<group>"; };
+		96E188531DEC94AFF6A4E42F /* AppImportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppImportTests.swift; sourceTree = "<group>"; };
+		99FC95664B2D8E36319BBB81 /* WBatteryShared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WBatteryShared; path = WBatteryShared; sourceTree = SOURCE_ROOT; };
+		A28158228E917EF9862D59B0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A76A7D46B3CEC598395EA56E /* DataGapDiagnosticsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataGapDiagnosticsSheet.swift; sourceTree = "<group>"; };
+		A92C35CB90B5D94BDE8E4DA0 /* ModelWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelWriter.swift; sourceTree = "<group>"; };
+		B360D6966728266FE92FF9F7 /* BackupExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupExporter.swift; sourceTree = "<group>"; };
+		C8012728AA75FCEB507C769E /* WBatteryApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WBatteryApp.swift; sourceTree = "<group>"; };
+		CB157A9FF4B4A8EB4CB1279D /* TrendsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsTab.swift; sourceTree = "<group>"; };
+		D914551358B09ABDC0CBEB8F /* PulseCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseCard.swift; sourceTree = "<group>"; };
+		DD1B5DDA71F7787BF019999C /* EnduranceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnduranceModels.swift; sourceTree = "<group>"; };
+		E09723BC11A526381FF7DB66 /* ThermalAnomalySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThermalAnomalySheet.swift; sourceTree = "<group>"; };
+		E31A4E5C743DEA2D75A2F05C /* ImportBatchDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportBatchDetailView.swift; sourceTree = "<group>"; };
+		F21D4606660AD1903921D762 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		F2428E704597927270A92B6B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F5BE4E9709F2E361583C286A /* PulseGlassComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseGlassComponents.swift; sourceTree = "<group>"; };
+		FCD669E7E8435C16AE6B2411 /* BatteryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryRecord.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		89BB21A79D8367969E8B28CA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				93F8CE222061C3C3A7855841 /* WBatteryShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B9F56696EB9D6E510316C16E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1CCA30E872911D03897F488 /* WBatteryShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DA0D36ABA6537C197E15BD5D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F700542536D55021A4061246 /* WBatteryShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		195D15FEA555853BB79DA262 /* Trends */ = {
+			isa = PBXGroup;
+			children = (
+				1BB541807A65196A9DC3E30E /* BatteryRecordDetailView.swift */,
+				CB157A9FF4B4A8EB4CB1279D /* TrendsTab.swift */,
+			);
+			path = Trends;
+			sourceTree = "<group>";
+		};
+		4F04478341436568641BDEA8 = {
+			isa = PBXGroup;
+			children = (
+				EE7922C941AFEC2B8D74FF6D /* Packages */,
+				D426B6758B67E7111F7720B6 /* WBattery */,
+				D0911F7C5E66999152F2DA52 /* WBatteryShareExtension */,
+				D51A67FCA4270C7E352A7A81 /* WBatteryTests */,
+				B322EEC8ECA8C0367F5A6810 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5BD51C2FB8E614FB39AB9974 /* Overview */ = {
+			isa = PBXGroup;
+			children = (
+				A76A7D46B3CEC598395EA56E /* DataGapDiagnosticsSheet.swift */,
+				8BDB46C56030F8F72F6D19F3 /* OverviewTab.swift */,
+				E09723BC11A526381FF7DB66 /* ThermalAnomalySheet.swift */,
+			);
+			path = Overview;
+			sourceTree = "<group>";
+		};
+		6326017545349AB94E252C2E /* Import */ = {
+			isa = PBXGroup;
+			children = (
+				1B712B12EB26C06898E57C03 /* BatchImportEngine.swift */,
+				A92C35CB90B5D94BDE8E4DA0 /* ModelWriter.swift */,
+				910D2CDC8B0039609FD82AAD /* ShareInboxCoordinator.swift */,
+			);
+			path = Import;
+			sourceTree = "<group>";
+		};
+		6401BB1860E6E76A4D7375A0 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				9D62AD29D53A5407F4992B3B /* Endurance */,
+				CBECEC78247B2DF5FE1038B9 /* ImportHub */,
+				5BD51C2FB8E614FB39AB9974 /* Overview */,
+				C7E5E861A7EBFDB12ECA9430 /* Shared */,
+				195D15FEA555853BB79DA262 /* Trends */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		6545E00B6866DC93DD2B4D8E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				89624478AF13328C5B505157 /* RootTabView.swift */,
+				C8012728AA75FCEB507C769E /* WBatteryApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		79739D871B7D9888E1854BF1 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				D914551358B09ABDC0CBEB8F /* PulseCard.swift */,
+				45DC9DC0BA2025FF74D6BCC5 /* PulseColors.swift */,
+				7CEEB1FFBE1886335E1DD17F /* PulseFormatters.swift */,
+				F5BE4E9709F2E361583C286A /* PulseGlassComponents.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		98442C4A7AAD6C03740A8053 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				6326017545349AB94E252C2E /* Import */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		9C85F84DC5FD09D2B5726FD8 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				F21D4606660AD1903921D762 /* AppState.swift */,
+				5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		9D62AD29D53A5407F4992B3B /* Endurance */ = {
+			isa = PBXGroup;
+			children = (
+				7E5A19EBDF74CE9AA1A765BB /* ChargePowerView.swift */,
+				1D3935EE4504853EC973483A /* EnduranceTab.swift */,
+				3F524AEC4EA853D1C7B35D31 /* HangTraceView.swift */,
+			);
+			path = Endurance;
+			sourceTree = "<group>";
+		};
+		9EA0DD3ACF2F4D86BCC4C58B /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				FCD669E7E8435C16AE6B2411 /* BatteryRecord.swift */,
+				DD1B5DDA71F7787BF019999C /* EnduranceModels.swift */,
+				5C175D711F3C95A50F9FDE66 /* HangTraceModels.swift */,
+				64F8E2C2580E8C4E6258E284 /* ImportAuditModels.swift */,
+				2014977D94C1F08ACF498889 /* SupportingModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		B322EEC8ECA8C0367F5A6810 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				16C973F6354BA6422B76CB12 /* WBattery.app */,
+				1A891EB7FF60AD1CDD7A3FAF /* WBatteryShareExtension.appex */,
+				0DDA138C770792AA5A7B6CB3 /* WBatteryTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BD08504C23337B0D6CBC895A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F2428E704597927270A92B6B /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		C7E5E861A7EBFDB12ECA9430 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				8F286DC1C47C29FA907F1AB4 /* DeviceDataset.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		CBECEC78247B2DF5FE1038B9 /* ImportHub */ = {
+			isa = PBXGroup;
+			children = (
+				B360D6966728266FE92FF9F7 /* BackupExporter.swift */,
+				5219BF80E24310A5FCFE35F1 /* BatchImportFlowSheet.swift */,
+				E31A4E5C743DEA2D75A2F05C /* ImportBatchDetailView.swift */,
+				7AF00FB712836CCE76CC3470 /* ImportHubTab.swift */,
+			);
+			path = ImportHub;
+			sourceTree = "<group>";
+		};
+		D0911F7C5E66999152F2DA52 /* WBatteryShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				24A5B6916594E095B4C96CE3 /* Info.plist */,
+				33AC57851412C1DECB7714A4 /* ShareViewController.swift */,
+				7CD58F4B0C6F9AD4C795F031 /* WBatteryShareExtension.entitlements */,
+			);
+			path = WBatteryShareExtension;
+			sourceTree = "<group>";
+		};
+		D426B6758B67E7111F7720B6 /* WBattery */ = {
+			isa = PBXGroup;
+			children = (
+				6545E00B6866DC93DD2B4D8E /* App */,
+				79739D871B7D9888E1854BF1 /* DesignSystem */,
+				6401BB1860E6E76A4D7375A0 /* Features */,
+				9EA0DD3ACF2F4D86BCC4C58B /* Models */,
+				BD08504C23337B0D6CBC895A /* Resources */,
+				98442C4A7AAD6C03740A8053 /* Services */,
+				9C85F84DC5FD09D2B5726FD8 /* Support */,
+				A28158228E917EF9862D59B0 /* Info.plist */,
+				5A891FC0496C8BA3E8FAEC90 /* WBattery.entitlements */,
+			);
+			path = WBattery;
+			sourceTree = "<group>";
+		};
+		D51A67FCA4270C7E352A7A81 /* WBatteryTests */ = {
+			isa = PBXGroup;
+			children = (
+				96E188531DEC94AFF6A4E42F /* AppImportTests.swift */,
+			);
+			path = WBatteryTests;
+			sourceTree = "<group>";
+		};
+		EE7922C941AFEC2B8D74FF6D /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				99FC95664B2D8E36319BBB81 /* WBatteryShared */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		130B65ADEF010CAED414990C /* WBatteryShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1CE75CB6D137572416A942B9 /* Build configuration list for PBXNativeTarget "WBatteryShareExtension" */;
+			buildPhases = (
+				04CA88CC4CFAD82AA65EC29D /* Sources */,
+				89BB21A79D8367969E8B28CA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WBatteryShareExtension;
+			packageProductDependencies = (
+				55B47D908C61F7955C396420 /* WBatteryShared */,
+			);
+			productName = WBatteryShareExtension;
+			productReference = 1A891EB7FF60AD1CDD7A3FAF /* WBatteryShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		4B041D9D5F4B2149D21F3637 /* WBattery */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4077FF9C855ABDDC13D49F06 /* Build configuration list for PBXNativeTarget "WBattery" */;
+			buildPhases = (
+				15AC9E5E9ECADF49C6560C7F /* Sources */,
+				ACA69D0EBABF2E69C4254141 /* Resources */,
+				B9F56696EB9D6E510316C16E /* Frameworks */,
+				5CFC1F18DE4C794617CBA8D9 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				563E5DE04789602B00A25329 /* PBXTargetDependency */,
+			);
+			name = WBattery;
+			packageProductDependencies = (
+				2D4ACD69BFF74A0EE7D4863F /* WBatteryShared */,
+			);
+			productName = WBattery;
+			productReference = 16C973F6354BA6422B76CB12 /* WBattery.app */;
+			productType = "com.apple.product-type.application";
+		};
+		575D71F8D557C84524161523 /* WBatteryTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F878F632BDAB5DE1D2189240 /* Build configuration list for PBXNativeTarget "WBatteryTests" */;
+			buildPhases = (
+				762283BDEA98697A5C49C866 /* Sources */,
+				DA0D36ABA6537C197E15BD5D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				23ECCFC90D4C08B8E0201AEC /* PBXTargetDependency */,
+			);
+			name = WBatteryTests;
+			packageProductDependencies = (
+				48655C1BCBAA35D3059633AA /* WBatteryShared */,
+			);
+			productName = WBatteryTests;
+			productReference = 0DDA138C770792AA5A7B6CB3 /* WBatteryTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1E8CA62C9BC265C0745A3771 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					130B65ADEF010CAED414990C = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					4B041D9D5F4B2149D21F3637 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					575D71F8D557C84524161523 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 893312C1831D585AE73D85F6 /* Build configuration list for PBXProject "WBattery" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 4F04478341436568641BDEA8;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				292453C4E8A7C516EDC84875 /* XCLocalSwiftPackageReference "WBatteryShared" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B322EEC8ECA8C0367F5A6810 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4B041D9D5F4B2149D21F3637 /* WBattery */,
+				130B65ADEF010CAED414990C /* WBatteryShareExtension */,
+				575D71F8D557C84524161523 /* WBatteryTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		ACA69D0EBABF2E69C4254141 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A63661A48E53390484BF49A4 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		04CA88CC4CFAD82AA65EC29D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0EF317AB574DCE3B87FBAAB /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		15AC9E5E9ECADF49C6560C7F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				375163CC70E348DC2747AEE0 /* AppState.swift in Sources */,
+				F0BF605DAECD4B491CDCF411 /* BackupExporter.swift in Sources */,
+				9009803C62BDEC3622B3C2C5 /* BatchImportEngine.swift in Sources */,
+				143F0058072F60D13CF9F237 /* BatchImportFlowSheet.swift in Sources */,
+				504C73BCAA660CB8DE6BF531 /* BatteryRecord.swift in Sources */,
+				8D1C6A2259AC88FDE9133BE8 /* BatteryRecordDetailView.swift in Sources */,
+				BDB0B08C5DE18F8D5D98F274 /* ChargePowerView.swift in Sources */,
+				C79AC54AB94E11E73A5D03A0 /* DataGapDiagnosticsSheet.swift in Sources */,
+				0FD2CD71F62C04D4B169F705 /* DemoDataSeeder.swift in Sources */,
+				B06B5E93BCF6335645017EB8 /* DeviceDataset.swift in Sources */,
+				3A9CAA80D765813AB770443E /* EnduranceModels.swift in Sources */,
+				E868CE665F9B95592B43E90C /* EnduranceTab.swift in Sources */,
+				54FEF37A9C4E078A270E86A0 /* HangTraceModels.swift in Sources */,
+				9913C3973B4488AEC3D1B996 /* HangTraceView.swift in Sources */,
+				8E1E44F9C0E44D0DB6850291 /* ImportAuditModels.swift in Sources */,
+				3AB39DB21DA8AAEBB78D5DF1 /* ImportBatchDetailView.swift in Sources */,
+				665083B1DAE48E56F39DE4CC /* ImportHubTab.swift in Sources */,
+				6644E0D8AE372F17906AE18A /* ModelWriter.swift in Sources */,
+				19638011D488DB91AFDB5DDD /* OverviewTab.swift in Sources */,
+				876B1AD3E8E3AA5F1DF51F99 /* PulseCard.swift in Sources */,
+				7D52CE38764EAB9E7F7BF294 /* PulseColors.swift in Sources */,
+				AF4517824A2AA51F2BF7A851 /* PulseFormatters.swift in Sources */,
+				F4A30400F07AF19E3DA49843 /* PulseGlassComponents.swift in Sources */,
+				9F6788A2AA2B90405E34886F /* RootTabView.swift in Sources */,
+				2DACBBB9258ED9B18732605B /* ShareInboxCoordinator.swift in Sources */,
+				B8BA85BA9577FDACC4E37B78 /* SupportingModels.swift in Sources */,
+				E4FA89F08768C7D9F2AAFA2A /* ThermalAnomalySheet.swift in Sources */,
+				F1F4054EE5C614A520E66BA3 /* TrendsTab.swift in Sources */,
+				097233C3E52117D224B31619 /* WBatteryApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		762283BDEA98697A5C49C866 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				30664F5B89BFABE7A9007E3F /* AppImportTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		23ECCFC90D4C08B8E0201AEC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B041D9D5F4B2149D21F3637 /* WBattery */;
+			targetProxy = 7628FF745E16F37093E186A2 /* PBXContainerItemProxy */;
+		};
+		563E5DE04789602B00A25329 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 130B65ADEF010CAED414990C /* WBatteryShareExtension */;
+			targetProxy = 7F735A01193F1B784128BEB1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2040B5405CD1C0F2C7703F09 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = WBatteryShareExtension/WBatteryShareExtension.entitlements;
+				INFOPLIST_FILE = WBatteryShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wubarlynn.wbattery.ShareExtension;
+				PRODUCT_NAME = WBatteryShareExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		34CAC67F60E29A92E9D21756 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wubarlynn.WBatteryTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WBattery.app/WBattery";
+			};
+			name = Release;
+		};
+		36B3C932E8BDABB2C5B5D56D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		453F8EDDC6936BD29FAEE5EE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WBattery/WBattery.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = WBattery/Info.plist;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wubarlynn.wbattery;
+				PRODUCT_NAME = WBattery;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6D76881C573F80E2E01C358B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		7F36F6C5319077EFE19000AB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WBattery/WBattery.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = WBattery/Info.plist;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wubarlynn.wbattery;
+				PRODUCT_NAME = WBattery;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9681CF39C10FA2709D8ACB7B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wubarlynn.WBatteryTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WBattery.app/WBattery";
+			};
+			name = Debug;
+		};
+		E7E2B497F1E07935B79680DE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = WBatteryShareExtension/WBatteryShareExtension.entitlements;
+				INFOPLIST_FILE = WBatteryShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wubarlynn.wbattery.ShareExtension;
+				PRODUCT_NAME = WBatteryShareExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1CE75CB6D137572416A942B9 /* Build configuration list for PBXNativeTarget "WBatteryShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E7E2B497F1E07935B79680DE /* Debug */,
+				2040B5405CD1C0F2C7703F09 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4077FF9C855ABDDC13D49F06 /* Build configuration list for PBXNativeTarget "WBattery" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7F36F6C5319077EFE19000AB /* Debug */,
+				453F8EDDC6936BD29FAEE5EE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		893312C1831D585AE73D85F6 /* Build configuration list for PBXProject "WBattery" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6D76881C573F80E2E01C358B /* Debug */,
+				36B3C932E8BDABB2C5B5D56D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F878F632BDAB5DE1D2189240 /* Build configuration list for PBXNativeTarget "WBatteryTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9681CF39C10FA2709D8ACB7B /* Debug */,
+				34CAC67F60E29A92E9D21756 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		292453C4E8A7C516EDC84875 /* XCLocalSwiftPackageReference "WBatteryShared" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = WBatteryShared;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2D4ACD69BFF74A0EE7D4863F /* WBatteryShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WBatteryShared;
+		};
+		48655C1BCBAA35D3059633AA /* WBatteryShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WBatteryShared;
+		};
+		55B47D908C61F7955C396420 /* WBatteryShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WBatteryShared;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 1E8CA62C9BC265C0745A3771 /* Project object */;
+}

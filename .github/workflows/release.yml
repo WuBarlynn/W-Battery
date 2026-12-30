@@ -1,0 +1,151 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  PROJECT: WBattery.xcodeproj
+  SCHEME: WBattery
+
+jobs:
+  test:
+    name: Build & Test
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)"
+          echo "Using $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Ensure iOS simulator runtime
+        run: |
+          if ! xcrun simctl list runtimes | grep -q "iOS"; then
+            xcodebuild -downloadPlatform iOS
+          fi
+          xcrun simctl list runtimes
+
+      - name: Shared package tests
+        run: swift test --package-path WBatteryShared
+
+      - name: App unit tests
+        run: |
+          set -euo pipefail
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;d=json.load(sys.stdin);print(next(r['identifier'] for r in d['runtimes'] if r['platform']=='iOS' and r.get('isAvailable')))")
+          DEVTYPE=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;d=json.load(sys.stdin);ds=[x for x in d['devicetypes'] if 'iPhone' in x['name']];print(next((x['identifier'] for x in ds if x['name'].startswith('iPhone 17')), ds[0]['identifier']))")
+          UDID=$(xcrun simctl create "CI iPhone" "$DEVTYPE" "$RUNTIME")
+          echo "Created simulator $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcodebuild test \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO
+
+  release:
+    name: Build unsigned IPA
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)"
+          echo "Using $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Ensure iOS platform support
+        run: |
+          if ! xcrun simctl list runtimes | grep -q "iOS"; then
+            xcodebuild -downloadPlatform iOS
+          fi
+
+      - name: Resolve version
+        id: version
+        run: |
+          VERSION=$(grep -m1 'MARKETING_VERSION' project.yml | awk '{print $2}' | tr -d '\"')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building W Battery $VERSION"
+
+      - name: Build Release (unsigned)
+        run: |
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package artifacts
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          APP="build/Build/Products/Release-iphoneos/WBattery.app"
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry "WBattery-$VERSION-unsigned.ipa" Payload)
+          ditto -c -k --keepParent "$APP" "dist/WBattery-$VERSION-app.zip"
+          if [ -d "$APP.dSYM" ]; then
+            ditto -c -k --keepParent "$APP.dSYM" "dist/WBattery-$VERSION-dSYM.zip"
+          fi
+          cd dist
+          shasum -a 256 "WBattery-$VERSION-unsigned.ipa" "WBattery-$VERSION-app.zip" > SHA256SUMS.txt
+          ls -lah
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WBattery-${{ github.sha }}
+          path: dist/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: W Battery ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: dist/*
+          body: |
+            ## W Battery ${{ github.ref_name }} · 未签名构建 / Unsigned build
+
+            **中文**
+            - 构建环境：Xcode 26 / iOS 26 SDK / GitHub Actions macos-26
+            - 覆盖内容：4 个 Tab、22 张数据卡片、Liquid Glass 按钮、13 表旧库迁移、原生 .ips 解析、双轨稳定性算法
+            - 产物：WBattery-*-unsigned.ipa（未签名，需 AltStore / Sideloadly 侧载或使用自有证书重签）、WBattery-*-app.zip、dSYM
+            - 校验：见 SHA256SUMS.txt
+            - 隐私：100% 本地离线，零网络请求
+
+            **English**
+            - Built with Xcode 26 / iOS 26 SDK on GitHub Actions (macos-26)
+            - Unsigned IPA for sideloading (AltStore / Sideloadly) or re-signing with your own certificate
+            - Zero network requests; all parsing and analytics stay on device

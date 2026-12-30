@@ -1,0 +1,263 @@
+import SwiftUI
+import Charts
+import SwiftData
+import WBatteryShared
+
+struct BatchImportFlowSheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(BatchImportEngine.self) private var engine
+    @Environment(AppState.self) private var appState
+
+    @State private var finishedBatchID: UUID?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    switch engine.stage {
+                    case .idle:
+                        ProgressView()
+                            .padding(.top, 40)
+                    case .parsing:
+                        parsingCard
+                    case .ready:
+                        summaryCard
+                        if let message = engine.errorMessage {
+                            Text(message)
+                                .font(.caption)
+                                .foregroundStyle(PulsePalette.coral)
+                        }
+                        fileListCard
+                    case .committing:
+                        PulseCard("正在写入", subtitle: "单个 SwiftData 事务提交", accent: PulsePalette.cyan) {
+                            HStack(spacing: 10) {
+                                ProgressView()
+                                Text("正在写入记录与批次审计…")
+                                    .font(.caption)
+                                    .foregroundStyle(PulsePalette.secondaryText)
+                            }
+                        }
+                    case .finished:
+                        resultCard
+                    }
+                }
+                .padding(16)
+            }
+            .background(PulsePalette.pageBackground)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("关闭") {
+                        if engine.stage == .parsing || engine.stage == .committing { return }
+                        dismiss()
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
+                    .disabled(engine.stage == .parsing || engine.stage == .committing)
+                }
+            }
+            .safeAreaInset(edge: .bottom) { bottomBar }
+        }
+        .interactiveDismissDisabled(engine.stage == .parsing || engine.stage == .committing)
+        .presentationDetents([.large])
+        .onDisappear {
+            if engine.stage == .finished { engine.reset() }
+        }
+    }
+
+    private var title: String {
+        switch engine.stage {
+        case .parsing: return "正在解析"
+        case .ready: return "确认导入"
+        case .committing: return "正在写入"
+        case .finished: return "导入完成"
+        case .idle: return "导入"
+        }
+    }
+
+    private var parsingCard: some View {
+        PulseCard("批量预解析", subtitle: "不写入数据库，仅生成预览", accent: PulsePalette.cyan) {
+            ProgressView(value: engine.progressValue)
+                .tint(PulsePalette.cyan)
+            Text(engine.progressText)
+                .font(.caption)
+                .foregroundStyle(PulsePalette.secondaryText)
+            Text("双哈希（MD5 + SHA-256）计算、格式识别与去重校验均在本地完成。")
+                .font(.caption2)
+                .foregroundStyle(PulsePalette.tertiaryText)
+        }
+    }
+
+    private var summaryCard: some View {
+        let total = engine.importedFileCount + engine.duplicateFileCount + engine.noDataFileCount + engine.failedFileCount
+        return PulseCard("可确认预览", subtitle: "勾选需要写入的文件", accent: PulsePalette.emerald) {
+            HStack(spacing: 10) {
+                PulseMetric(label: "文件总数", value: "\(engine.pendingFiles.count)")
+                PulseMetric(label: "iPhone 记录", value: "\(engine.iphoneRecordCount)", unit: "条")
+                PulseMetric(label: "Watch 记录", value: "\(engine.watchRecordCount)", unit: "条")
+            }
+            HStack(spacing: 8) {
+                PulseStatusPill(text: "新增 \(engine.importedFileCount)", tint: PulsePalette.emerald)
+                PulseStatusPill(text: "重复 \(engine.duplicateFileCount)", tint: PulsePalette.amber)
+                PulseStatusPill(text: "无电池 \(engine.noDataFileCount)", tint: PulsePalette.secondaryText)
+                PulseStatusPill(text: "失败 \(engine.failedFileCount)", tint: PulsePalette.coral)
+            }
+
+            if total > 0 {
+                Chart {
+                    BarMark(x: .value("数量", engine.importedFileCount), y: .value("状态", "状态"))
+                        .foregroundStyle(by: .value("分类", "新增"))
+                    BarMark(x: .value("数量", engine.duplicateFileCount), y: .value("状态", "状态"))
+                        .foregroundStyle(by: .value("分类", "重复"))
+                    BarMark(x: .value("数量", engine.noDataFileCount), y: .value("状态", "状态"))
+                        .foregroundStyle(by: .value("分类", "无电池数据"))
+                    BarMark(x: .value("数量", engine.failedFileCount), y: .value("状态", "状态"))
+                        .foregroundStyle(by: .value("分类", "失败"))
+                }
+                .chartForegroundStyleScale([
+                    "新增": PulsePalette.emerald,
+                    "重复": PulsePalette.amber,
+                    "无电池数据": PulsePalette.secondaryText,
+                    "失败": PulsePalette.coral
+                ])
+                .chartYAxis(.hidden)
+                .chartLegend(position: .bottom, spacing: 8)
+                .frame(height: 58)
+            }
+        }
+    }
+
+    private var fileListCard: some View {
+        PulseCard("逐文件明细", subtitle: "可取消勾选任意待导入项", accent: PulsePalette.indigo) {
+            VStack(spacing: 0) {
+                ForEach(engine.pendingFiles) { file in
+                    HStack(alignment: .top, spacing: 10) {
+                        Button {
+                            engine.toggleSelection(file.id)
+                        } label: {
+                            Image(systemName: file.isSelected && file.status == .parsedReady ? "checkmark.circle.fill" : "circle")
+                                .font(.title3)
+                                .foregroundStyle(file.isSelected && file.status == .parsedReady ? PulsePalette.emerald : PulsePalette.tertiaryText)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(file.status != .parsedReady)
+                        .accessibilityLabel("选择 \(file.fileName)")
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(file.fileName)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(PulsePalette.primaryText)
+                                .lineLimit(2)
+                            HStack(spacing: 5) {
+                                PulseStatusPill(text: file.kind.displayName, tint: PulsePalette.secondaryText)
+                                if file.deviceKind != .unknown {
+                                    PulseStatusPill(text: file.deviceKind.displayName, tint: PulsePalette.deviceColor(file.deviceKind))
+                                }
+                                if file.expectedRecordCount > 0 {
+                                    PulseStatusPill(text: "\(file.expectedRecordCount) 条", tint: PulsePalette.cyan)
+                                }
+                            }
+                            if let notice = file.notice {
+                                Text(notice)
+                                    .font(.caption2)
+                                    .foregroundStyle(PulsePalette.amber)
+                            }
+                            if let error = file.errorMessage {
+                                Text(error)
+                                    .font(.caption2)
+                                    .foregroundStyle(PulsePalette.coral)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        PulseStatusPill(
+                            text: file.status.displayName,
+                            tint: statusColor(file.status)
+                        )
+                    }
+                    .padding(.vertical, 8)
+                    if file.id != engine.pendingFiles.last?.id {
+                        Divider().opacity(0.35)
+                    }
+                }
+            }
+        }
+    }
+
+    private func statusColor(_ status: ImportedFileStatus) -> Color {
+        switch status {
+        case .parsedReady: return PulsePalette.emerald
+        case .imported: return PulsePalette.emerald
+        case .skippedDuplicate: return PulsePalette.amber
+        case .skippedNoBatteryData: return PulsePalette.secondaryText
+        case .failed: return PulsePalette.coral
+        case .pending: return PulsePalette.tertiaryText
+        }
+    }
+
+    private var resultCard: some View {
+        PulseCard("导入结果", subtitle: "已生成批次审计记录", accent: PulsePalette.emerald) {
+            HStack(spacing: 10) {
+                PulseMetric(label: "成功文件", value: "\(engine.pendingFiles.filter { $0.status == .imported }.count)")
+                PulseMetric(label: "写入记录", value: "\(engine.pendingFiles.filter { $0.status == .imported }.reduce(0) { $0 + $1.expectedRecordCount })")
+                PulseMetric(label: "跳过", value: "\(engine.duplicateFileCount + engine.noDataFileCount)")
+            }
+            Text("导入完成后已自动重算低温异常标记与 30 日稳健稳定分。")
+                .font(.caption2)
+                .foregroundStyle(PulsePalette.secondaryText)
+        }
+    }
+
+    @ViewBuilder
+    private var bottomBar: some View {
+        GlassEffectContainer(spacing: 12) {
+            HStack(spacing: 10) {
+                switch engine.stage {
+                case .parsing, .committing:
+                    Button("取消") {
+                        engine.reset()
+                        dismiss()
+                    }
+                    .buttonStyle(.glass)
+                    .frame(maxWidth: .infinity)
+                case .ready:
+                    Button("取消") {
+                        engine.reset()
+                        dismiss()
+                    }
+                    .buttonStyle(.glass)
+                    .frame(maxWidth: .infinity)
+
+                    Button {
+                        finishedBatchID = engine.commit(context: context)
+                        if let finishedBatchID {
+                            appState.showToast("已写入批次 \(finishedBatchID.uuidString.prefix(8))")
+                        }
+                    } label: {
+                        Text("确认导入（\(engine.selectedRecordCount) 条记录）")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .disabled(engine.selectedFiles.isEmpty)
+                    .frame(maxWidth: .infinity)
+                case .finished:
+                    Button("完成") {
+                        dismiss()
+                    }
+                    .buttonStyle(.glassProminent)
+                    .frame(maxWidth: .infinity)
+                case .idle:
+                    Button("关闭") { dismiss() }
+                        .buttonStyle(.glass)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+        .background(.ultraThinMaterial)
+    }
+}

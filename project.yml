@@ -1,0 +1,177 @@
+name: WBattery
+options:
+  bundleIdPrefix: com.wubarlynn
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    GCC_C_LANGUAGE_STANDARD: gnu17
+    CLANG_ENABLE_MODULES: YES
+
+packages:
+  WBatteryShared:
+    path: WBatteryShared
+
+targets:
+  WBattery:
+    type: application
+    platform: iOS
+    sources:
+      - path: WBattery
+    dependencies:
+      - package: WBatteryShared
+      - target: WBatteryShareExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wubarlynn.wbattery
+        PRODUCT_NAME: WBattery
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_EMIT_LOC_STRINGS: YES
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleDefault
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+    info:
+      path: WBattery/Info.plist
+      properties:
+        CFBundleDisplayName: W Battery
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.wubarlynn.wbattery
+            CFBundleURLSchemes:
+              - wbattery
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: W Battery Database
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.database
+              - com.wubarlynn.wbattery.sqlite
+              - com.wubarlynn.wbattery.sqlite-wal
+              - com.wubarlynn.wbattery.sqlite-shm
+          - CFBundleTypeName: W Battery Analytics Log
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.wubarlynn.wbattery.ips-synced
+              - public.plain-text
+              - public.json
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.wubarlynn.wbattery.ips-synced
+            UTTypeDescription: W Battery Analytics Log
+            UTTypeConformsTo:
+              - public.plain-text
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - ips
+                - synced
+              public.mime-type: text/plain
+          - UTTypeIdentifier: com.wubarlynn.wbattery.sqlite
+            UTTypeDescription: W Battery SQLite Database
+            UTTypeConformsTo:
+              - public.database
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - sqlite
+                - sqlite3
+                - db
+          - UTTypeIdentifier: com.wubarlynn.wbattery.sqlite-wal
+            UTTypeDescription: W Battery SQLite WAL
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - wal
+          - UTTypeIdentifier: com.wubarlynn.wbattery.sqlite-shm
+            UTTypeDescription: W Battery SQLite SHM
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - shm
+    entitlements:
+      path: WBattery/WBattery.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.wubarlynn.wbattery
+        aps-environment: ""
+
+  WBatteryShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WBatteryShareExtension
+    dependencies:
+      - package: WBatteryShared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wubarlynn.wbattery.ShareExtension
+        PRODUCT_NAME: WBatteryShareExtension
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: WBatteryShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: W Battery
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsFileWithMaxCount: 20
+              NSExtensionActivationSupportsText: false
+              NSExtensionActivationSupportsWebURLWithMaxCount: 0
+    entitlements:
+      path: WBatteryShareExtension/WBatteryShareExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.wubarlynn.wbattery
+
+  WBatteryTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: WBatteryTests
+    dependencies:
+      - target: WBattery
+      - package: WBatteryShared
+
+schemes:
+  WBattery:
+    build:
+      targets:
+        WBattery: all
+        WBatteryShareExtension: all
+        WBatteryTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - WBatteryTests
+    archive:
+      config: Release
