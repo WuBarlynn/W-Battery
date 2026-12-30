@@ -238,27 +238,29 @@ enum DemoDataSeeder {
     }
 
     private static func watchPayload(seed: Int) -> String {
-        let segments: [[String: Any]] = (0..<96).map { index in
-            [
-                "id": "seg-\(index)",
-                "index": index,
-                "timeLabel": String(format: "%02d:%02d", index / 4, (index % 4) * 15),
-                "screenOnSeconds": index % 7 == 0 ? 150 : 25,
-                "wakeSeconds": index % 5 == 0 ? 70 : 12,
-                "audioSeconds": 0,
-                "totalActiveSeconds": index % 7 == 0 ? 220 : 37
-            ]
+        var segments: [[String: Any]] = []
+        for index in 0..<96 {
+            var segment: [String: Any] = [:]
+            segment["id"] = "seg-\(index)"
+            segment["index"] = index
+            segment["timeLabel"] = String(format: "%02d:%02d", index / 4, (index % 4) * 15)
+            segment["screenOnSeconds"] = index % 7 == 0 ? 150 : 25
+            segment["wakeSeconds"] = index % 5 == 0 ? 70 : 12
+            segment["audioSeconds"] = 0
+            segment["totalActiveSeconds"] = index % 7 == 0 ? 220 : 37
+            segments.append(segment)
         }
-        let chargingSegments: [[String: Any]] = (0..<96).map { index in
-            [
-                "id": "charge-\(index)",
-                "index": index,
-                "startTimeLabel": String(format: "%02d:%02d", index / 4, (index % 4) * 15),
-                "endTimeLabel": "—",
-                "batteryLevel": min(100, 40 + index / 2),
-                "isCharging": index >= 80 ? 1 : 0,
-                "isConnected": 1
-            ]
+        var chargingSegments: [[String: Any]] = []
+        for index in 0..<96 {
+            var segment: [String: Any] = [:]
+            segment["id"] = "charge-\(index)"
+            segment["index"] = index
+            segment["startTimeLabel"] = String(format: "%02d:%02d", index / 4, (index % 4) * 15)
+            segment["endTimeLabel"] = "—"
+            segment["batteryLevel"] = min(100, 40 + index / 2)
+            segment["isCharging"] = index >= 80 ? 1 : 0
+            segment["isConnected"] = 1
+            chargingSegments.append(segment)
         }
         let payload: [String: Any] = [
             "activeDurations": [

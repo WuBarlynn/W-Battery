@@ -404,7 +404,8 @@ final class BatchImportEngine {
         var noDataFiles = 0
         var failedFiles = 0
 
-        for file in pendingFiles {
+        for index in pendingFiles.indices {
+            let file = pendingFiles[index]
             let importedFile = ImportedFile(
                 fileName: file.fileName,
                 fileSizeBytes: file.hashes?.sizeBytes ?? 0,
@@ -428,6 +429,7 @@ final class BatchImportEngine {
                 let count = Self.write(payload, context: context, batch: batch)
                 importedFile.parsedRecordCount = count
                 importedFile.status = .imported
+                pendingFiles[index].status = .imported
                 importedFiles += 1
             case .skippedDuplicate:
                 duplicateFiles += 1
