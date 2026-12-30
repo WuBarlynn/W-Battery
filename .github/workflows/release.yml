@@ -6,6 +6,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      app_group:
+        description: "App Group ID（留空使用 group.com.wubarlynn.wbattery）"
+        required: false
+        default: ""
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -78,6 +83,7 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            APP_GROUP_ID="${{ inputs.app_group || 'group.com.wubarlynn.wbattery' }}" \
             build
 
       - name: Package artifacts

@@ -70,6 +70,8 @@ final class BatchImportEngine {
     private(set) var lastBatchID: UUID?
     var entryPoint: ImportEntryPoint = .filePicker
     var errorMessage: String?
+    /// 允许覆盖已导入的同名记录（哈希不同或用户主动重导）。
+    private(set) var overwriteDuplicates: Bool = false
 
     private var stagingDirectory: URL?
 
@@ -102,11 +104,50 @@ final class BatchImportEngine {
         }
         stagingDirectory = nil
         pendingFiles = []
+        overwriteDuplicates = false
         stage = .idle
         progressText = ""
         progressValue = 0
         errorMessage = nil
         lastBatchID = nil
+    }
+
+    func setOverwriteDuplicates(_ enabled: Bool) {
+        overwriteDuplicates = enabled
+        for index in pendingFiles.indices {
+            guard pendingFiles[index].status == .skippedDuplicate else { continue }
+            if enabled {
+                pendingFiles[index].status = .parsedReady
+                pendingFiles[index].isSelected = true
+                pendingFiles[index].notice = "已开启覆盖：确认后按设备 + 文件名覆盖旧记录"
+            } else {
+                pendingFiles[index].isSelected = false
+                pendingFiles[index].status = .skippedDuplicate
+                pendingFiles[index].notice = "内容哈希与既有导入重复，已自动跳过"
+            }
+        }
+    }
+
+    var selectableFileCount: Int {
+        pendingFiles.filter { $0.status == .parsedReady }.count
+    }
+
+    /// 可分享/复制的导入诊断文本，便于定位设备侧问题。
+    var diagnosticReport: String {
+        var lines: [String] = [
+            "W Battery 导入诊断",
+            "阶段: \(stage)",
+            "入口: \(entryPoint.displayName)",
+            "覆盖重复: \(overwriteDuplicates)",
+            "文件数: \(pendingFiles.count) · 可选: \(selectableFileCount) · 重复: \(duplicateFileCount) · 无数据: \(noDataFileCount) · 失败: \(failedFileCount)"
+        ]
+        for file in pendingFiles {
+            var line = "- \(file.fileName) | \(file.kind.displayName) | \(file.deviceKind.rawValue) | \(file.status.rawValue) | 记录=\(file.expectedRecordCount)"
+            if let notice = file.notice { line += " | 提示=\(notice)" }
+            if let error = file.errorMessage { line += " | 错误=\(error)" }
+            lines.append(line)
+        }
+        return lines.joined(separator: "\n")
     }
 
     func toggleSelection(_ id: UUID) {
@@ -394,7 +435,7 @@ final class BatchImportEngine {
 
     @discardableResult
     func commit(context: ModelContext) -> UUID? {
-        guard stage == .ready || stage == .finished else { return nil }
+        guard stage == .ready else { return nil }
         stage = .committing
         let batch = ImportBatch(entryPoint: entryPoint)
         context.insert(batch)

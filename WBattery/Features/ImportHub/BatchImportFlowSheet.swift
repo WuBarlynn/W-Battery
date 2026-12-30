@@ -110,6 +110,26 @@ struct BatchImportFlowSheet: View {
                 PulseStatusPill(text: "失败 \(engine.failedFileCount)", tint: PulsePalette.coral)
             }
 
+            if engine.overwriteDuplicates || engine.duplicateFileCount > 0 {
+                Toggle(
+                    isOn: Binding(
+                        get: { engine.overwriteDuplicates },
+                        set: { engine.setOverwriteDuplicates($0) }
+                    )
+                ) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("覆盖重复记录")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(PulsePalette.primaryText)
+                        Text("开启后按「设备 + 文件名」覆盖旧记录，而不是跳过重复文件")
+                            .font(.caption2)
+                            .foregroundStyle(PulsePalette.secondaryText)
+                    }
+                }
+                .toggleStyle(.switch)
+                .tint(PulsePalette.amber)
+            }
+
             if total > 0 {
                 Chart {
                     BarMark(x: .value("数量", engine.importedFileCount), y: .value("状态", "状态"))
@@ -136,6 +156,13 @@ struct BatchImportFlowSheet: View {
 
     private var fileListCard: some View {
         PulseCard("逐文件明细", subtitle: "可取消勾选任意待导入项", accent: PulsePalette.indigo) {
+            ShareLink(item: engine.diagnosticReport) {
+                Label("复制/分享导入诊断", systemImage: "square.and.arrow.up")
+                    .font(.caption2.weight(.semibold))
+            }
+            .buttonStyle(.glass)
+            .controlSize(.mini)
+
             VStack(spacing: 0) {
                 ForEach(engine.pendingFiles) { file in
                     HStack(alignment: .top, spacing: 10) {
@@ -203,6 +230,12 @@ struct BatchImportFlowSheet: View {
 
     private var emptySelectionCard: some View {
         PulseCard("没有可写入的新记录", subtitle: "按钮不可用时会在这里说明原因", accent: PulsePalette.amber) {
+            if engine.selectableFileCount > 0 {
+                Text("已勾选 0 个文件。请在上方逐文件明细中点击左侧圆形按钮，至少勾选一个待导入文件。")
+                    .font(.caption)
+                    .foregroundStyle(PulsePalette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text("重复 \(engine.duplicateFileCount) 个 · 无电池数据 \(engine.noDataFileCount) 个 · 失败 \(engine.failedFileCount) 个")
                 .font(.caption)
                 .foregroundStyle(PulsePalette.primaryText)

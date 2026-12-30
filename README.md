@@ -135,6 +135,14 @@ xcodebuild -project WBattery.xcodeproj -scheme WBattery \
 
 无法启用 App Group 时，App 仍可正常导入：使用「选择文件导入」，或在「文件」App 中对 `.sqlite` / `.ips` 选择「用 W Battery 打开」；只有系统分享扩展需要 App Group。
 
+### 导入失败排查（1.0.2+）
+
+1. **兼容模式导入**：导入与档案 →「兼容模式导入（复制文件）」。该方式由系统把文件复制进 App 沙盒，绕过 security-scoped 权限，适合企业签名或受限文件提供方。
+2. **覆盖重复记录**：预览页会显示「重复 N」；若确认要重导，打开「覆盖重复记录」开关后勾选文件再确认。
+3. **诊断导出**：预览页「复制/分享导入诊断」或底部「导入诊断」卡片可导出 Bundle ID、App Group 容器状态、逐文件状态与错误原因。
+4. **外部打开**：在「文件」App 中对 `.sqlite` / `.ips` 选择「用 W Battery 打开」，同样不依赖 App Group。
+5. **企业签名自检**：确认主 App 与 `WBatteryShareExtension.appex` 均使用含 App Group 的描述文件重新签名；否则只有系统分享不可用，App 内导入仍应正常。
+
 ## 数据与隐私
 
 - 不发起任何网络请求，不上传任何数据

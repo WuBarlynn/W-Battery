@@ -21,6 +21,7 @@
 		6644E0D8AE372F17906AE18A /* ModelWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92C35CB90B5D94BDE8E4DA0 /* ModelWriter.swift */; };
 		665083B1DAE48E56F39DE4CC /* ImportHubTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AF00FB712836CCE76CC3470 /* ImportHubTab.swift */; };
 		7D52CE38764EAB9E7F7BF294 /* PulseColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC9DC0BA2025FF74D6BCC5 /* PulseColors.swift */; };
+		8481F7F963D8102C47323D4C /* CompatibleDocumentPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2235DB9274089AC832F6EC9B /* CompatibleDocumentPicker.swift */; };
 		876B1AD3E8E3AA5F1DF51F99 /* PulseCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D914551358B09ABDC0CBEB8F /* PulseCard.swift */; };
 		8D1C6A2259AC88FDE9133BE8 /* BatteryRecordDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BB541807A65196A9DC3E30E /* BatteryRecordDetailView.swift */; };
 		8E1E44F9C0E44D0DB6850291 /* ImportAuditModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64F8E2C2580E8C4E6258E284 /* ImportAuditModels.swift */; };
@@ -34,6 +35,7 @@
 		B7F8AA02ECED7DD47D51DBF3 /* WBatteryShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1A891EB7FF60AD1CDD7A3FAF /* WBatteryShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B8BA85BA9577FDACC4E37B78 /* SupportingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2014977D94C1F08ACF498889 /* SupportingModels.swift */; };
 		BDB0B08C5DE18F8D5D98F274 /* ChargePowerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5A19EBDF74CE9AA1A765BB /* ChargePowerView.swift */; };
+		BDDEA36B19B2E6646E827F1A /* PulseDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6165D2787CC420852DC96571 /* PulseDiagnostics.swift */; };
 		C0EF317AB574DCE3B87FBAAB /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33AC57851412C1DECB7714A4 /* ShareViewController.swift */; };
 		C79AC54AB94E11E73A5D03A0 /* DataGapDiagnosticsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76A7D46B3CEC598395EA56E /* DataGapDiagnosticsSheet.swift */; };
 		D1CCA30E872911D03897F488 /* WBatteryShared in Frameworks */ = {isa = PBXBuildFile; productRef = 2D4ACD69BFF74A0EE7D4863F /* WBatteryShared */; };
@@ -84,6 +86,7 @@
 		1BB541807A65196A9DC3E30E /* BatteryRecordDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryRecordDetailView.swift; sourceTree = "<group>"; };
 		1D3935EE4504853EC973483A /* EnduranceTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnduranceTab.swift; sourceTree = "<group>"; };
 		2014977D94C1F08ACF498889 /* SupportingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportingModels.swift; sourceTree = "<group>"; };
+		2235DB9274089AC832F6EC9B /* CompatibleDocumentPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatibleDocumentPicker.swift; sourceTree = "<group>"; };
 		24A5B6916594E095B4C96CE3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		33AC57851412C1DECB7714A4 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		3F524AEC4EA853D1C7B35D31 /* HangTraceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangTraceView.swift; sourceTree = "<group>"; };
@@ -92,6 +95,7 @@
 		5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataSeeder.swift; sourceTree = "<group>"; };
 		5A891FC0496C8BA3E8FAEC90 /* WBattery.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WBattery.entitlements; sourceTree = "<group>"; };
 		5C175D711F3C95A50F9FDE66 /* HangTraceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HangTraceModels.swift; sourceTree = "<group>"; };
+		6165D2787CC420852DC96571 /* PulseDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseDiagnostics.swift; sourceTree = "<group>"; };
 		64F8E2C2580E8C4E6258E284 /* ImportAuditModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportAuditModels.swift; sourceTree = "<group>"; };
 		7AF00FB712836CCE76CC3470 /* ImportHubTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportHubTab.swift; sourceTree = "<group>"; };
 		7CD58F4B0C6F9AD4C795F031 /* WBatteryShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WBatteryShareExtension.entitlements; sourceTree = "<group>"; };
@@ -231,7 +235,9 @@
 			isa = PBXGroup;
 			children = (
 				F21D4606660AD1903921D762 /* AppState.swift */,
+				2235DB9274089AC832F6EC9B /* CompatibleDocumentPicker.swift */,
 				5341867535AEF09CE7E113F6 /* DemoDataSeeder.swift */,
+				6165D2787CC420852DC96571 /* PulseDiagnostics.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -479,6 +485,7 @@
 				504C73BCAA660CB8DE6BF531 /* BatteryRecord.swift in Sources */,
 				8D1C6A2259AC88FDE9133BE8 /* BatteryRecordDetailView.swift in Sources */,
 				BDB0B08C5DE18F8D5D98F274 /* ChargePowerView.swift in Sources */,
+				8481F7F963D8102C47323D4C /* CompatibleDocumentPicker.swift in Sources */,
 				C79AC54AB94E11E73A5D03A0 /* DataGapDiagnosticsSheet.swift in Sources */,
 				0FD2CD71F62C04D4B169F705 /* DemoDataSeeder.swift in Sources */,
 				B06B5E93BCF6335645017EB8 /* DeviceDataset.swift in Sources */,
@@ -493,6 +500,7 @@
 				19638011D488DB91AFDB5DDD /* OverviewTab.swift in Sources */,
 				876B1AD3E8E3AA5F1DF51F99 /* PulseCard.swift in Sources */,
 				7D52CE38764EAB9E7F7BF294 /* PulseColors.swift in Sources */,
+				BDDEA36B19B2E6646E827F1A /* PulseDiagnostics.swift in Sources */,
 				AF4517824A2AA51F2BF7A851 /* PulseFormatters.swift in Sources */,
 				F4A30400F07AF19E3DA49843 /* PulseGlassComponents.swift in Sources */,
 				9F6788A2AA2B90405E34886F /* RootTabView.swift in Sources */,
@@ -599,7 +607,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -614,7 +622,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.0.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -685,7 +693,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -706,7 +714,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.0.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

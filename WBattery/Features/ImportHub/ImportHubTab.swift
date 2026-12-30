@@ -15,6 +15,7 @@ struct ImportHubTab: View {
     @Query private var baselines: [ManualResetBaseline]
 
     @State private var isImporterPresented = false
+    @State private var showCompatiblePicker = false
     @State private var showBatchSheet = false
     @State private var showShareGuide = false
     @State private var editingDevice: DeviceKind?
@@ -38,6 +39,7 @@ struct ImportHubTab: View {
                     deviceProfileCard
                     fileColorCard
                     backupCard
+                    diagnosticsCard
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 100)
@@ -63,6 +65,17 @@ struct ImportHubTab: View {
         }
         .sheet(isPresented: $showBatchSheet) {
             BatchImportFlowSheet()
+        }
+        .sheet(isPresented: $showCompatiblePicker) {
+            CompatibleDocumentPicker { urls in
+                showCompatiblePicker = false
+                guard !urls.isEmpty else { return }
+                Task {
+                    await engine.stage(urls: urls, entryPoint: .filePicker, context: context)
+                    try? await Task.sleep(for: .milliseconds(350))
+                    showBatchSheet = true
+                }
+            }
         }
         .sheet(isPresented: $showShareGuide) {
             ShareGuideSheet()
@@ -136,9 +149,63 @@ struct ImportHubTab: View {
                 }
             }
 
+            Button {
+                showCompatiblePicker = true
+            } label: {
+                Label("兼容模式导入（复制文件）", systemImage: "doc.on.doc")
+                    .font(.caption.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.glass)
+
             Text("支持一次多选 BatteryData.sqlite + -wal + -shm，或一次框选数十份 Analytics-*.ips.ca.synced 日志。所有解析均在本地完成。")
                 .font(.caption2)
                 .foregroundStyle(PulsePalette.secondaryText)
+
+            Text("若普通导入选完文件没有反应，请改用「兼容模式导入」：系统会把文件复制进 App 沙盒，绕过文件权限限制。")
+                .font(.caption2)
+                .foregroundStyle(PulsePalette.tertiaryText)
+        }
+    }
+
+    // MARK: - 诊断
+
+    private var diagnosticsCard: some View {
+        PulseCard("导入诊断", subtitle: "签名 / App Group / 数据量", accent: PulsePalette.secondaryText) {
+            VStack(spacing: 6) {
+                diagnosticRow("Bundle ID", PulseDiagnostics.bundleID)
+                diagnosticRow("App Group", PulseDiagnostics.appGroupID)
+                diagnosticRow("容器状态", PulseDiagnostics.appGroupAvailable ? "可用" : "不可用")
+                diagnosticRow("分享扩展", PulseDiagnostics.extensionEmbedded ? "已嵌入" : "缺失")
+                diagnosticRow("数据量", "\(records.count) 条记录 · \(batches.count) 个批次")
+            }
+            ShareLink(
+                item: PulseDiagnostics.report(
+                    recordCount: records.count,
+                    batchCount: batches.count,
+                    pendingFileCount: engine.pendingFiles.count
+                )
+            ) {
+                Label("导出诊断文本", systemImage: "square.and.arrow.up")
+                    .font(.caption.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.glass)
+        }
+    }
+
+    private func diagnosticRow(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .top) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(PulsePalette.secondaryText)
+            Spacer(minLength: 12)
+            Text(value)
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(PulsePalette.primaryText)
+                .multilineTextAlignment(.trailing)
         }
     }
 
