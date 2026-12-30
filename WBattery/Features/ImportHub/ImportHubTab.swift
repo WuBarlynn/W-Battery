@@ -176,6 +176,8 @@ struct ImportHubTab: View {
             VStack(spacing: 6) {
                 diagnosticRow("Bundle ID", PulseDiagnostics.bundleID)
                 diagnosticRow("App Group", PulseDiagnostics.appGroupID)
+                diagnosticRow("签名授予", PulseDiagnostics.grantedAppGroups.isEmpty ? "无" : PulseDiagnostics.grantedAppGroups.joined(separator: ", "))
+                diagnosticRow("签名接口", PulseDiagnostics.entitlementReaderAvailable ? "可用" : "不可用")
                 diagnosticRow("容器状态", PulseDiagnostics.appGroupAvailable ? "可用" : "不可用")
                 diagnosticRow("分享扩展", PulseDiagnostics.extensionEmbedded ? "已嵌入" : "缺失")
                 diagnosticRow("数据量", "\(records.count) 条记录 · \(batches.count) 个批次")

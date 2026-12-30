@@ -8,6 +8,12 @@ enum PulseDiagnostics {
 
     static var appGroupID: String { AppGroupConstants.identifier }
 
+    static var configuredAppGroupID: String { AppGroupConstants.configuredIdentifier }
+
+    static var grantedAppGroups: [String] { AppGroupConstants.grantedAppGroups }
+
+    static var entitlementReaderAvailable: Bool { AppGroupEntitlementReader.isAvailable }
+
     static var appGroupAvailable: Bool { AppGroupConstants.containerURL() != nil }
 
     static var containerPath: String {
@@ -33,7 +39,10 @@ enum PulseDiagnostics {
         版本: \(versionText)
         系统: iOS \(UIDevice.current.systemVersion) · \(UIDevice.current.model)
         Bundle ID: \(bundleID)
-        App Group 配置: \(appGroupID)
+        App Group 配置: \(configuredAppGroupID)
+        App Group 实际: \(appGroupID)
+        签名授予的 Group: \(grantedAppGroups.isEmpty ? "无" : grantedAppGroups.joined(separator: ", "))
+        签名读取接口: \(entitlementReaderAvailable ? "可用" : "不可用")
         App Group 容器: \(appGroupAvailable ? "可用" : "不可用")
         容器路径: \(containerPath)
         分享扩展: \(extensionEmbedded ? "已嵌入" : "缺失")

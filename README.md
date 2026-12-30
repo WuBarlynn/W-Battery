@@ -133,6 +133,8 @@ xcodebuild -project WBattery.xcodeproj -scheme WBattery \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 ```
 
+1.0.4 起，App 与扩展会在运行期读取签名实际授予的 App Groups，并自动使用其中可用的容器；如果企业签名注入的 Group 与工程默认值不同，无需改代码即可生效。
+
 无法启用 App Group 时，App 仍可正常导入：使用「选择文件导入」，或在「文件」App 中对 `.sqlite` / `.ips` 选择「用 W Battery 打开」；只有系统分享扩展需要 App Group。
 
 ### 导入失败排查（1.0.2+）

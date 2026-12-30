@@ -11,6 +11,9 @@ struct WBatteryApp: App {
     private let container: ModelContainer
 
     init() {
+        #if DEBUG
+        NSLog("[WBattery] groupConfigured=\(AppGroupConstants.configuredIdentifier) granted=\(AppGroupConstants.grantedAppGroups) active=\(AppGroupConstants.identifier) container=\(AppGroupConstants.containerURL()?.path ?? "nil") reader=\(AppGroupEntitlementReader.isAvailable)")
+        #endif
         do {
             container = try ModelContainer(
                 for: BatteryRecord.self,

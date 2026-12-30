@@ -2,20 +2,37 @@ import Foundation
 
 /// App Group 共享容器与收件箱路径常量。主 App 与 Share Extension 共用同一套目录约定。
 public enum AppGroupConstants {
-    /// 默认 App Group；可在 xcodebuild 时通过 APP_GROUP_ID 覆盖，
-    /// 运行期从 Info.plist 的 WBatteryAppGroup 读取，便于企业签名使用自有 Group。
+    /// 默认 App Group；可在 xcodebuild 时通过 APP_GROUP_ID 覆盖。
     public static let defaultIdentifier = "group.com.wubarlynn.wbattery"
-    public static var identifier: String {
+
+    /// 工程 / 构建配置写入 Info.plist 的期望值。
+    public static let configuredIdentifier: String = {
         (Bundle.main.object(forInfoDictionaryKey: "WBatteryAppGroup") as? String) ?? defaultIdentifier
-    }
+    }()
+
+    /// 当前签名实际授予的 App Groups（部分企业签名会替换为描述文件里的 Group）。
+    public static let grantedAppGroups: [String] = AppGroupEntitlementReader.grantedAppGroups()
+
+    /// 实际可用的 App Group：优先使用已授权的容器，其次回退到配置值。
+    public static let identifier: String = {
+        for candidate in ([configuredIdentifier] + grantedAppGroups) where containerURL(for: candidate) != nil {
+            return candidate
+        }
+        return configuredIdentifier
+    }()
+
     public static let sharedInboxDirectoryName = "SharedInbox"
     public static let pendingCompanionsDirectoryName = "PendingCompanions"
     public static let manifestFileName = "manifest.json"
     public static let filesDirectoryName = "files"
     public static let urlScheme = "wbattery"
 
+    public static func containerURL(for group: String) -> URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+    }
+
     public static func containerURL() -> URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier)
+        containerURL(for: identifier)
     }
 
     public static func inboxRootURL() -> URL? {
